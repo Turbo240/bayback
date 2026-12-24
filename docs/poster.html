@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter poster</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+@page{size:letter;margin:0}
+body{background:#e9eaec}
+.sheet{width:8.5in;max-width:100%;aspect-ratio:8.5/11;margin:20px auto;background:#fff;color:#16181d;display:grid;grid-template-rows:auto 1fr auto;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden}
+.head{background:#d7262b;color:#fff;padding:6% 8% 5%;text-align:center}
+.head h1{font-size:clamp(34px,8vw,68px);font-weight:800}
+.head p{font-size:clamp(18px,3.4vw,28px);margin-top:8px}
+.body{display:grid;place-items:center;align-content:center;gap:4%;padding:4% 8%;text-align:center}
+.bigqr{width:min(60%,4.2in);aspect-ratio:1;padding:3%;border:6px solid #16181d;border-radius:18px}
+.bigqr svg{width:100%;height:100%;display:block}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;width:100%;font-size:clamp(14px,2.2vw,19px)}
+.steps b{display:block;font-family:"Barlow Condensed";font-size:clamp(26px,5vw,42px);color:#d7262b;line-height:1}
+.url{font-size:clamp(13px,2vw,17px);color:#5a6372;overflow-wrap:anywhere}
+.bar{padding:14px;text-align:center}
+@media print{body{background:#fff}.sheet{margin:0;box-shadow:none;width:8.5in;height:11in}}
+</style>
+</head>
+<body>
+<div class="noprint narrow" style="padding:16px 18px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <button class="red" type="button" onclick="print()">Print poster</button>
+  <span class="muted small">Prints on letter paper. Tape it at the counter or the waiting area.</span>
+</div>
+<div class="sheet">
+  <div class="head"><h1 id="shop">Rewards</h1><p>Earn points on every repair</p></div>
+  <div class="body">
+    <div class="bigqr" id="qr"></div>
+    <div class="steps">
+      <div><b>1</b>Scan with your phone camera</div>
+      <div><b id="bonus">50</b>points just for joining</div>
+      <div><b id="rw">$25</b><span id="rwText">off every 500 points</span></div>
+    </div>
+    <div class="url" id="url"></div>
+  </div>
+  <div class="stripe" style="height:18px"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
+const join = new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
+$('qr').innerHTML = Shop.qrSvg(join, 8);
+$('url').textContent = join.replace(/^https?:\/\//, '');
+if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }) => {
+  if (!s) return;
+  document.title = s.name + ' counter poster';
+  $('shop').textContent = s.name + ' Rewards';
+  $('bonus').textContent = s.bonus;
+  const m = s.reward.match(/\$\d+/);
+  $('rw').textContent = m ? m[0] : 'Free';
+  $('rwText').textContent = (m ? s.reward.replace(/^\$\d+\s*/, '') : s.reward) + ' every ' + s.goal + ' points';
+});
+}
+</script>
+</body>
+</html>

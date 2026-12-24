@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BayBack admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td select{min-height:38px;padding:4px 8px;width:auto}
+td button{min-height:38px;padding:0 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0 24px}
+.stat{background:var(--panel);border-radius:16px;padding:16px}.stat b{display:block;font-family:"Barlow Condensed";font-size:40px;line-height:1}
+@media(max-width:700px){table{font-size:13px}thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap" style="padding-top:18px;padding-bottom:14px"><h1 style="font-size:36px">BayBack admin</h1><p style="margin:4px 0 0;opacity:.9">Every shop, its plan and how much it's used.</p></div><div class="stripe"></div></header>
+<main class="wrap" style="padding-top:24px;padding-bottom:60px">
+  <div id="setup"></div>
+  <div id="msg" class="muted">Loading… (sign in at <a href="app.html">app.html</a> first)</div>
+  <div class="stats" id="stats"></div>
+  <div style="overflow-x:auto"><table id="tbl" hidden><thead><tr><th>Shop</th><th>Owner</th><th>Customers</th><th>Jobs, 30 days</th><th>Trial ends</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { sb, esc, fmtD } = Shop;
+const PLANS = ['trial', 'starter', 'pro', 'comp'], STATUS = ['active', 'past_due', 'canceled'];
+const PRICE = { starter: 39, pro: 79 };
+async function load() {
+  if (!sb) { Shop.setupNotice($('setup')); return; }
+  const { data, error } = await sb.rpc('admin_shops');
+  if (error) { $('msg').textContent = Shop.friendly(error); return; }
+  $('msg').hidden = true; $('tbl').hidden = false;
+  const paying = data.filter(s => PRICE[s.plan] && s.status === 'active');
+  const mrr = paying.reduce((n, s) => n + PRICE[s.plan], 0);
+  const trials = data.filter(s => s.plan === 'trial' && new Date(s.trial_ends_at) > Date.now()).length;
+  $('stats').innerHTML = [[data.length, 'shops'], [paying.length, 'paying'], [trials, 'in trial'], ['$' + mrr, 'monthly revenue']]
+    .map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span class="muted">${l}</span></div>`).join('');
+  const opt = (list, v) => list.map(x => `<option${x === v ? ' selected' : ''}>${x}</option>`).join('');
+  $('rows').innerHTML = data.map(s => `<tr data-id="${esc(s.id)}">
+    <td><b>${esc(s.name)}</b><br><a class="small" href="join.html?s=${encodeURIComponent(s.slug)}" target="_blank">${esc(s.slug)}</a></td>
+    <td>${esc(s.owner_email || '')}<br><span class="small muted">${esc(s.phone || '')}</span></td>
+    <td>${esc(s.customers)}</td><td>${esc(s.jobs_30d)}</td><td>${fmtD(s.trial_ends_at)}</td>
+    <td><select data-k="plan" aria-label="Plan">${opt(PLANS, s.plan)}</select></td>
+    <td><select data-k="status" aria-label="Status">${opt(STATUS, s.status)}</select></td>
+    <td><button class="alt" data-x="save">Save</button> <button class="alt" data-x="extend">+14 days</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">No shops yet.</td></tr>';
+}
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const tr = b.closest('tr'), id = tr.dataset.id;
+  const plan = tr.querySelector('[data-k=plan]').value, status = tr.querySelector('[data-k=status]').value;
+  const { error } = await sb.rpc('admin_set_plan', { p_shop: id, p_plan: plan, p_status: status, p_trial_days: b.dataset.x === 'extend' ? 14 : null });
+  if (error) Shop.toast(Shop.friendly(error)); else { Shop.toast('Saved'); load(); }
+});
+if (sb) sb.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION') { if (!s) $('msg').innerHTML = 'Sign in at <a href="app.html">app.html</a> first, then come back here.'; else load(); } });
+else load();
+}
+</script>
+</body>
+</html>

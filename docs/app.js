@@ -1,0 +1,386 @@
+// BayBack app: sign in, create a shop, front desk, dashboard, program settings.
+{
+const $ = id => document.getElementById(id);
+const { sb, esc, money, fmtD, parseD, localDate, digits, toast, friendly } = Shop;
+const DAY = 86400000;
+const SEGS = [['Active', '#1c9c4a'], ['Cooling', '#e0a100'], ['At risk', '#e0661b'], ['Lost', '#8a93a2']];
+
+let me = null, isOwner = false, S = null, sel = null, shops = [], shop = null;
+const C = new Map();
+let recent = [];            // activity from the last 30 days, for the dashboard
+const histCache = new Map();
+
+/* ---------- helpers ---------- */
+const daysSince = c => Math.floor((Date.now() - new Date(c.last_visit_at || c.joined_at).getTime()) / DAY);
+const segOf = c => { const d = daysSince(c); return d <= 60 ? 0 : d <= 120 ? 1 : d <= 240 ? 2 : 3; };
+const first = c => (c.name || '').trim().split(/\s+/)[0];
+const cardUrl = c => new URL('card.html?t=' + c.card_token, location.href).href;
+const shopPhone = () => S && S.phone ? ' or call ' + S.phone : '';
+const textDue = c => `Hi ${first(c)}, it's ${S.name}. Your ${c.vehicle || 'vehicle'} is due${c.next_service_note ? ' for ' + c.next_service_note.replace(/^./, m => m.toLowerCase()) : ' for service'}${c.next_service_date ? ' on ' + fmtD(c.next_service_date) : ''}. You have ${c.points} reward points. Reply to book${shopPhone()}.`;
+const textBack = c => `Hi ${first(c)}, it's ${S.name}. We haven't seen your ${c.vehicle || 'car'} in a while. You have ${c.points} reward points waiting. Reply to book${shopPhone()}.`;
+const textReward = c => `Hi ${first(c)}, good news from ${S.name}: you've earned ${S.reward_text}! Mention it on your next visit. Your card: ${cardUrl(c)}`;
+const textLink = c => `Hi ${first(c)}, here's your ${S.name} rewards card. Save it to your home screen: ${cardUrl(c)}`;
+const textBday = c => `Happy birthday ${first(c)}! From all of us at ${S.name}. Stop by this month and we'll take care of you.`;
+const smsBtn = (c, body, label = 'Text') => c.phone && c.texts_ok !== false ? `<a class="btn alt" href="${esc(Shop.smsLink(c.phone, body))}">${label}</a>` : '';
+function busy(btn, on, text) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.textContent = text || 'Saving…'; btn.disabled = true; } else { btn.textContent = btn.dataset.t || btn.textContent; btn.disabled = false; } }
+
+/* ---------- routing ---------- */
+const VIEWS = ['desk', 'dashboard', 'program'];
+let signupMode = false;
+function show(v) {
+  ['login', 'newshop', ...VIEWS].forEach(x => $('v-' + x).classList.toggle('on', x === v));
+  $('nav').hidden = !shop || !VIEWS.includes(v);
+  document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (v === 'dashboard') renderDash();
+}
+function setAuthMode(signup) {
+  signupMode = signup;
+  $('authTitle').textContent = signup ? 'Start your free trial' : 'Sign in';
+  $('authSub').textContent = signup ? '14 days free. No card needed. Set up takes about 5 minutes.' : 'For shop owners and staff.';
+  $('lBtn').textContent = signup ? 'Create account' : 'Sign in';
+  $('lPass').autocomplete = signup ? 'new-password' : 'current-password';
+  $('authSwap').innerHTML = signup ? 'Already have an account? <a href="#signin">Sign in</a>' : 'New to BayBack? <a href="#signup">Start your free 14-day trial</a>';
+}
+function route() {
+  const v = location.hash.slice(1);
+  if (!me) { setAuthMode(v === 'signup'); return show('login'); }
+  if (!shop) return show('newshop');
+  show(VIEWS.includes(v) ? v : 'desk');
+}
+addEventListener('hashchange', route);
+
+/* ---------- auth ---------- */
+async function start(session) {
+  me = session ? session.user : null;
+  $('who').hidden = !me;
+  shop = null; S = null; C.clear(); sel = null;
+  if (!me) { route(); return; }
+  $('whoName').textContent = me.email;
+  await loadShops();
+}
+async function loadShops(pick) {
+  const { data, error } = await sb.rpc('my_shops');
+  if (error) { toast(friendly(error)); return; }
+  shops = data || [];
+  let want = pick;
+  try { want = want || localStorage.getItem('bbShop'); } catch (_) {}
+  shop = shops.find(x => x.id === want) || shops[0] || null;
+  $('shopPick').hidden = shops.length < 2;
+  $('shopPick').innerHTML = shops.map(x => `<option value="${esc(x.id)}"${shop && x.id === shop.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  if (!shop) { $('trial').hidden = true; route(); return; }
+  try { localStorage.setItem('bbShop', shop.id); } catch (_) {}
+  isOwner = shop.role === 'owner';
+  $('whoName').textContent = me.email + (isOwner ? ' · owner' : '');
+  document.querySelectorAll('.owner').forEach(el => el.hidden = !isOwner);
+  renderTrial();
+  await loadAll();
+  route();
+}
+$('shopPick').addEventListener('change', e => { sel = null; loadShops(e.target.value); });
+function renderTrial() {
+  const t = $('trial');
+  if (!shop || (shop.plan !== 'trial' && shop.active)) { t.hidden = true; return; }
+  const left = Math.ceil((new Date(shop.trial_ends_at) - Date.now()) / DAY);
+  const pay = [['Starter', Shop.cfgGet('STRIPE_LINK_STARTER')], ['Pro', Shop.cfgGet('STRIPE_LINK_PRO')]].filter(x => x[1]);
+  const q = 'client_reference_id=' + encodeURIComponent(shop.id) + '&prefilled_email=' + encodeURIComponent(me.email);
+  const btns = isOwner && pay.length ? pay.map(([n, u]) => `<a class="btn red" style="min-height:40px" target="_blank" rel="noopener" href="${esc(u + (u.includes('?') ? '&' : '?') + q)}">Subscribe: ${n}</a>`).join(' ')
+    : isOwner ? `<span>Email <b>${esc(Shop.cfgGet('SUPPORT_EMAIL'))}</b> to subscribe.</span>` : '<span>Ask the shop owner to subscribe.</span>';
+  t.innerHTML = `<div class="row" style="align-items:center;justify-content:space-between"><span><b>${shop.active ? `Free trial: ${left} day${left === 1 ? '' : 's'} left.` : shop.status === 'past_due' ? 'Payment problem.' : 'Your trial has ended.'}</b>
+    ${shop.active ? 'Everything works during the trial.' : 'Customers can still see their cards, but you can\u2019t log points until you subscribe.'}</span>
+    <span class="row">${btns}</span></div>`;
+  t.hidden = false;
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('lErr').textContent = '';
+  const email = $('lEmail').value.trim(), password = $('lPass').value;
+  if (signupMode) {
+    if (password.length < 8) return $('lErr').textContent = 'Use a password of at least 8 characters.';
+    busy($('lBtn'), true, 'Creating account…');
+    const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: new URL('app.html', location.href).href } });
+    busy($('lBtn'), false);
+    if (error) return $('lErr').textContent = friendly(error);
+    $('lPass').value = '';
+    if (!data.session) { location.hash = 'signin'; $('lErr').textContent = ''; toast('Check your email and tap the link to confirm, then sign in here.'); $('authSub').textContent = 'We sent a confirmation link to ' + email + '. Tap it, then sign in.'; }
+    return;
+  }
+  busy($('lBtn'), true, 'Signing in…');
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  busy($('lBtn'), false);
+  if (error) $('lErr').textContent = friendly(error);
+  else $('lPass').value = '';
+});
+// Create a shop
+let slugTouched = false;
+const joinUrl = slug => new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
+function slugPrev() { $('cSlugPrev').textContent = $('cSlug').value ? 'Customers will join at ' + joinUrl($('cSlug').value) : ''; }
+$('cName').addEventListener('input', () => { if (!slugTouched) { $('cSlug').value = Shop.slugify($('cName').value); slugPrev(); } });
+$('cSlug').addEventListener('input', () => { slugTouched = true; const v = Shop.slugify($('cSlug').value); if (v !== $('cSlug').value.replace(/-$/, '')) $('cSlug').value = v; slugPrev(); });
+$('shopForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('cErr').textContent = '';
+  const slug = Shop.slugify($('cSlug').value);
+  if (slug.length < 3) return $('cErr').textContent = 'Pick a link name of at least 3 letters or numbers.';
+  busy($('cBtn'), true, 'Creating…');
+  const { data, error } = await sb.rpc('create_shop', { p_name: $('cName').value.trim(), p_slug: slug, p_phone: $('cPhone').value.trim() });
+  busy($('cBtn'), false);
+  if (error) return $('cErr').textContent = friendly(error);
+  location.hash = 'program';
+  await loadShops(data.id);
+  toast('Your shop is ready. Set your rewards, then print your poster.');
+});
+$('recheck').addEventListener('click', e => { e.preventDefault(); loadShops(); });
+$('signOut').addEventListener('click', async () => { C.clear(); sel = null; location.hash = ''; await sb.auth.signOut(); });
+
+/* ---------- data ---------- */
+async function loadAll() {
+  const since = new Date(Date.now() - 30 * DAY).toISOString();
+  const [cs, st, ac] = await Promise.all([
+    sb.from('customers').select('*').eq('shop_id', shop.id).order('last_visit_at', { ascending: false }).limit(5000),
+    sb.from('shops').select('*').eq('id', shop.id).single(),
+    sb.from('activity').select('customer_id,kind,points,amount,created_at').eq('shop_id', shop.id).gte('created_at', since).limit(5000)
+  ]);
+  if (cs.error) toast(friendly(cs.error));
+  C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
+  S = st.data || S; recent = ac.data || [];
+  histCache.clear();
+  applySettings(); renderList(); renderDetail(); if (location.hash === '#dashboard') renderDash();
+  if (isOwner) loadTeam();
+}
+function upsert(c) { C.set(c.id, c); histCache.delete(c.id); renderList(); renderDetail(); }
+async function rpc(name, args, btn) {
+  busy(btn, true);
+  const { data, error } = await sb.rpc(name, args);
+  busy(btn, false);
+  if (error) { toast(friendly(error)); if (/subscription_inactive/.test(error.message)) loadShops(shop.id); return null; }
+  return data;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me && shop) loadAll(); });
+
+/* ---------- front desk ---------- */
+function renderList() {
+  const q = $('q').value.trim().toLowerCase(), qd = digits(q);
+  const rows = [...C.values()].filter(c => !q || [c.name, c.vehicle, c.code, c.email].join(' ').toLowerCase().includes(q) || (qd.length >= 3 && (c.phone_digits || '').includes(qd)));
+  $('list').innerHTML = rows.length ? rows.slice(0, 80).map(c => `<li><button type="button" data-id="${esc(c.id)}" aria-pressed="${c.id === sel}">
+      <b>${esc(c.name)}</b><span class="pts">${c.points}</span>
+      <span class="muted small">${esc(c.vehicle || 'No vehicle')} · ${esc(c.code)}</span></button></li>`).join('')
+    : `<li class="empty">${C.size ? 'No match. Add them as a new customer below.' : 'No customers yet. Add the first one below, or have customers scan your counter poster.'}</li>`;
+}
+async function renderDetail() {
+  const c = C.get(sel);
+  $('dEmpty').hidden = !!c; $('dBody').hidden = !c;
+  if (!c || !S) return;
+  const pct = Math.min(100, c.points / S.reward_goal * 100), seg = SEGS[segOf(c)];
+  $('dInfo').innerHTML = `<div class="row" style="justify-content:space-between;align-items:start">
+      <div><h2>${esc(c.name)}</h2><div class="muted">${esc(c.vehicle || 'No vehicle')}${c.mileage ? ' · ' + Number(c.mileage).toLocaleString() + ' mi' : ''}</div>
+      <div class="muted small">${esc(c.phone || 'No phone')}${c.email ? ' · ' + esc(c.email) : ''} · Card ${esc(c.code)}</div></div>
+      <span class="chip" style="background:${seg[1]};color:#fff">${seg[0]}</span></div>
+    <div style="margin-top:14px" class="big">${c.points}<span style="font-size:22px;color:var(--soft)"> pts</span></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <div class="muted small">${c.visits} visits · ${money(c.spent)} spent · last visit ${fmtD(c.last_visit_at)}${c.next_service_date ? ' · next service ' + esc(fmtD(c.next_service_date)) : ''}</div>`;
+  const ready = c.points >= S.reward_goal;
+  $('rInfo').textContent = ready ? `Ready: ${S.reward_text}. Redeeming uses ${S.reward_goal} points.` : `${S.reward_goal - c.points} more points to earn ${S.reward_text}.`;
+  $('redeemBtn').disabled = !ready;
+  const sl = $('sendLink');
+  if (c.phone) { sl.href = Shop.smsLink(c.phone, textLink(c)); sl.hidden = false; } else sl.hidden = true;
+  let h = histCache.get(c.id);
+  if (!h) {
+    $('dHist').innerHTML = '<li class="muted">Loading…</li>';
+    const r = await sb.from('activity').select('*').eq('customer_id', c.id).order('created_at', { ascending: false }).limit(30);
+    h = r.data || []; histCache.set(c.id, h);
+    if (sel !== c.id) return;
+  }
+  $('dHist').innerHTML = h.map(x => `<li><span>${esc(x.note || x.kind)}<br><span class="muted small">${fmtD(x.created_at)}${x.amount ? ' · ' + money(x.amount) : ''}</span></span>
+      <span class="${x.points >= 0 ? 'plus' : 'minus'}">${x.points > 0 ? '+' : ''}${x.points}</span></li>`).join('') || '<li class="muted">Nothing yet.</li>';
+}
+function select(id) {
+  sel = id; const c = C.get(id);
+  if (c) {
+    $('sDate').value = c.next_service_date || ''; $('sNote').value = c.next_service_note || '';
+    $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = '';
+    $('xName').value = c.name; $('xPhone').value = c.phone; $('xEmail').value = c.email; $('xCar').value = c.vehicle;
+    $('xMiles').value = c.mileage ?? ''; $('xTexts').checked = c.texts_ok !== false;
+    $('editBox').open = false; $('adjBox').open = false;
+  }
+  renderList(); renderDetail();
+  if (innerWidth < 860) $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('q').addEventListener('input', renderList);
+$('q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const code = $('q').value.trim().toUpperCase(); const hit = [...C.values()].find(c => c.code === code);
+  if (hit) select(hit.id);
+});
+$('list').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) select(b.dataset.id); });
+
+$('newForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('nErr').textContent = '';
+  const btn = e.submitter;
+  busy(btn, true);
+  const { data, error } = await sb.rpc('staff_add_customer', { p_shop: shop.id, p_name: $('nName').value, p_phone: $('nPhone').value, p_email: $('nEmail').value,
+    p_vehicle: $('nCar').value, p_mileage: $('nMiles').value ? Number($('nMiles').value) : null, p_birthday: $('nBday').value || null });
+  busy(btn, false);
+  if (error) { $('nErr').textContent = friendly(error); return; }
+  recent.push({ customer_id: data.id, kind: 'join', points: data.points, created_at: new Date().toISOString() });
+  e.target.reset(); $('newBox').open = false; upsert(data); select(data.id);
+  toast(`Card ${data.code} created. Tap "Text card link" to send it.`);
+});
+$('earnForm').addEventListener('submit', async e => {
+  e.preventDefault(); const c = C.get(sel); if (!c) return;
+  const amt = Number($('eAmt').value); if (!(amt > 0)) return;
+  const before = c.points;
+  const n = await rpc('add_job', { p_customer: c.id, p_amount: amt, p_note: $('eNote').value, p_mileage: $('eMiles').value ? Number($('eMiles').value) : null }, $('eBtn'));
+  if (!n) return;
+  recent.push({ customer_id: c.id, kind: 'earn', points: n.points - before, amount: amt, created_at: new Date().toISOString() });
+  upsert(n); $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = '';
+  toast(`+${n.points - before} points for ${first(n)}` + (n.points >= S.reward_goal && before < S.reward_goal ? ' · reward unlocked!' : ''));
+});
+$('svcForm').addEventListener('click', e => {
+  const p = e.target.dataset.plus; if (!p) return;
+  const d = new Date(); d.setDate(d.getDate() + Number(p)); $('sDate').value = localDate(d);
+});
+$('svcForm').addEventListener('submit', async e => {
+  e.preventDefault(); const c = C.get(sel); if (!c) return;
+  const btn = e.submitter; busy(btn, true);
+  const { data, error } = await sb.from('customers').update({ next_service_date: $('sDate').value || null, next_service_note: $('sNote').value.trim() }).eq('id', c.id).select().single();
+  busy(btn, false);
+  if (error) return toast(friendly(error));
+  upsert(data); toast('Next service saved');
+});
+$('redeemBtn').addEventListener('click', async () => {
+  const c = C.get(sel); if (!c) return;
+  const n = await rpc('redeem_reward', { p_customer: c.id }, $('redeemBtn'));
+  if (n) { upsert(n); toast('Reward redeemed: ' + S.reward_text); }
+});
+$('editForm').addEventListener('submit', async e => {
+  e.preventDefault(); const c = C.get(sel); if (!c) return;
+  const btn = e.submitter; busy(btn, true);
+  const { data, error } = await sb.from('customers').update({ name: $('xName').value.trim(), phone: $('xPhone').value.trim(), email: $('xEmail').value.trim(),
+    vehicle: $('xCar').value.trim(), mileage: $('xMiles').value ? Number($('xMiles').value) : null, texts_ok: $('xTexts').checked }).eq('id', c.id).select().single();
+  busy(btn, false);
+  if (error) return toast(/duplicate|unique/i.test(error.message) ? 'Another customer already has that phone number.' : friendly(error));
+  upsert(data); $('editBox').open = false; toast('Saved');
+});
+$('adjForm').addEventListener('submit', async e => {
+  e.preventDefault(); const c = C.get(sel); if (!c) return;
+  const n = await rpc('adjust_points', { p_customer: c.id, p_points: Math.round(Number($('aPts').value)), p_note: $('aNote').value }, e.submitter);
+  if (n) { upsert(n); e.target.reset(); toast('Points corrected'); }
+});
+let delArm = 0;
+$('delBtn').addEventListener('click', async () => {
+  const c = C.get(sel); if (!c) return;
+  if (Date.now() - delArm > 4000) { delArm = Date.now(); $('delBtn').textContent = 'Tap again to delete ' + first(c); setTimeout(() => $('delBtn').textContent = 'Delete customer', 4000); return; }
+  delArm = 0; $('delBtn').textContent = 'Delete customer';
+  const { error } = await sb.from('customers').delete().eq('id', c.id);
+  if (error) return toast(friendly(error));
+  C.delete(c.id); sel = null; renderList(); renderDetail(); toast('Customer deleted');
+});
+
+/* ---------- card scanner ---------- */
+let stream = null, scanning = false;
+const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+$('scanBtn').addEventListener('click', async () => {
+  if (!navigator.mediaDevices?.getUserMedia || typeof jsQR !== 'function') return toast('This browser can\u2019t use the camera. Type the card code instead.');
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (_) { return toast('Camera blocked. Allow camera access for this site, or type the card code.'); }
+  const v = $('video'); v.srcObject = stream; await v.play().catch(() => {});
+  $('scanner').classList.add('on'); scanning = true; requestAnimationFrame(tick);
+});
+function stopScan() { scanning = false; $('scanner').classList.remove('on'); stream?.getTracks().forEach(t => t.stop()); stream = null; }
+$('scanClose').addEventListener('click', stopScan);
+addEventListener('keydown', e => { if (e.key === 'Escape' && scanning) stopScan(); });
+function tick() {
+  if (!scanning) return;
+  const v = $('video');
+  if (v.readyState >= 2 && v.videoWidth) {
+    const w = 480, h = Math.round(v.videoHeight / v.videoWidth * w);
+    canvas.width = w; canvas.height = h; ctx.drawImage(v, 0, 0, w, h);
+    const r = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+    if (r && r.data) {
+      const code = r.data.trim().toUpperCase(), hit = [...C.values()].find(c => c.code === code);
+      if (hit) { stopScan(); location.hash = 'desk'; $('q').value = ''; select(hit.id); toast('Found ' + hit.name); return; }
+      $('scanMsg').textContent = 'That QR code isn\u2019t one of our cards (' + r.data.slice(0, 40) + ').';
+    }
+  }
+  setTimeout(() => requestAnimationFrame(tick), 120);
+}
+
+/* ---------- dashboard ---------- */
+function renderDash() {
+  if (!S) return;
+  const all = [...C.values()], counts = [0, 0, 0, 0];
+  all.forEach(c => counts[segOf(c)]++);
+  const earn = recent.filter(a => a.kind === 'earn');
+  const rev = earn.reduce((s, a) => s + Number(a.amount || 0), 0);
+  const joins = recent.filter(a => a.kind === 'join').length;
+  const today = parseD(localDate()).getTime();
+  const due = all.filter(c => c.next_service_date).map(c => ({ c, d: Math.round((parseD(c.next_service_date).getTime() - today) / DAY) })).filter(x => x.d <= 30).sort((a, b) => a.d - b.d);
+  const pctActive = Math.round(counts[0] / Math.max(1, all.length) * 100);
+  $('dashHead').textContent = all.length ? `${pctActive}% of your ${all.length} members came in within 60 days` : 'Dashboard';
+  $('stats').innerHTML = [[all.length, 'members'], [joins, 'new members, 30 days'], [earn.length, 'jobs logged, 30 days'], [money(rev).replace(/\.\d\d$/, ''), 'logged, 30 days'], [due.length, 'services due soon']]
+    .map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span class="muted">${l}</span></div>`).join('');
+  const max = Math.max(1, ...counts);
+  $('segs').innerHTML = SEGS.map(([n, col], i) => `<div class="seg"><span>${n}</span><span class="bar"><i style="width:${counts[i] / max * 100}%;background:${col}"></i></span><b>${counts[i]}</b></div>`).join('');
+  const risk = all.filter(c => segOf(c) >= 2).sort((a, b) => b.spent - a.spent).slice(0, 8);
+  const li = (c, sub, btns) => `<li><span><b>${esc(c.name)}</b><br><span class="muted small">${sub}</span></span><span class="btns">${btns}<button class="alt" data-open="${esc(c.id)}">Open</button></span></li>`;
+  $('risk').innerHTML = risk.map(c => li(c, `${daysSince(c)} days away · ${money(c.spent)} lifetime`, smsBtn(c, textBack(c)))).join('') || '<li class="muted">Nobody at risk right now.</li>';
+  $('due').innerHTML = due.map(({ c, d }) => li(c, `<span class="chip"${d < 0 ? ' style="background:var(--red);color:#fff"' : ''}>${d < 0 ? -d + ' days overdue' : d === 0 ? 'today' : 'in ' + d + ' days'}</span> ${esc(c.next_service_note || 'Service')}`, smsBtn(c, textDue(c)))).join('') || '<li class="muted">No services due in the next 30 days.</li>';
+  $('ready').innerHTML = all.filter(c => c.points >= S.reward_goal).map(c => li(c, `${c.points} points`, smsBtn(c, textReward(c)))).join('') || '<li class="muted">No unclaimed rewards.</li>';
+  const m = new Date().getMonth();
+  $('bdays').innerHTML = all.filter(c => c.birthday && parseD(c.birthday).getMonth() === m).sort((a, b) => parseD(a.birthday).getDate() - parseD(b.birthday).getDate())
+    .map(c => li(c, fmtD(c.birthday).replace(/,? \d{4}$/, ''), smsBtn(c, textBday(c)))).join('') || '<li class="muted">No birthdays on file this month.</li>';
+}
+$('v-dashboard').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { location.hash = 'desk'; select(b.dataset.open); } });
+
+/* ---------- program & team ---------- */
+function applySettings() {
+  if (!S) return;
+  $('shopName').textContent = S.name;
+  document.title = S.name + ' · BayBack';
+  $('joinLink').textContent = joinUrl(S.slug);
+  $('posterLink').href = 'poster.html?s=' + encodeURIComponent(S.slug);
+  const map = { pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address' };
+  for (const id in map) { if (document.activeElement !== $(id)) $(id).value = S[map[id]] ?? ''; $(id).disabled = !isOwner; }
+  $('pBtn').hidden = !isOwner;
+  $('copyJoin').onclick = async () => { try { await navigator.clipboard.writeText(joinUrl(S.slug)); toast('Link copied'); } catch (_) { toast(joinUrl(S.slug)); } };
+  $('progNote').textContent = isOwner ? 'How points work at your shop. Changes show on every card right away.' : 'Only the owner can change the program.';
+}
+$('progForm').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = $('pBtn'); busy(btn, true);
+  const { data, error } = await sb.from('shops').update({
+    name: $('pShop').value.trim(), code_prefix: ($('pPrefix').value.trim().toUpperCase() || 'BB'), points_per_dollar: Number($('pRate').value), reward_goal: Math.round(Number($('pGoal').value)),
+    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim()
+  }).eq('id', shop.id).select().single();
+  busy(btn, false);
+  if (error) return toast(friendly(error));
+  S = data; shop.name = data.name; applySettings(); renderDetail(); toast('Program saved');
+});
+async function loadTeam() {
+  const { data } = await sb.from('members').select('*').eq('shop_id', shop.id).order('created_at');
+  $('team').innerHTML = (data || []).map(s => `<li><span><b>${esc(s.name || s.email)}</b><br><span class="muted small">${s.name ? esc(s.email) + ' · ' : ''}${s.role === 'owner' ? 'owner' : 'staff'}</span></span>
+    ${s.user_id === me.id ? '' : `<button class="alt" data-rm="${esc(s.user_id)}">Remove</button>`}</li>`).join('');
+}
+$('teamForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  busy(e.submitter, true);
+  const { error } = await sb.rpc('add_staff', { p_shop: shop.id, p_email: $('tEmail').value, p_name: $('tName').value });
+  busy(e.submitter, false);
+  if (error) return toast(friendly(error));
+  e.target.reset(); toast('Added to team'); loadTeam();
+});
+$('team').addEventListener('click', async e => {
+  const id = e.target.dataset.rm; if (!id) return;
+  const { error } = await sb.from('members').delete().eq('shop_id', shop.id).eq('user_id', id);
+  if (error) toast(friendly(error)); else { toast('Removed from team'); loadTeam(); }
+});
+
+/* ---------- boot ---------- */
+if (!sb) { Shop.setupNotice($('setup')); route(); $('lBtn').disabled = true; }
+else {
+  let uid;
+  sb.auth.onAuthStateChange((ev, session) => {
+    const next = session ? session.user.id : null;
+    if (next === uid && ev !== 'INITIAL_SESSION') return;   // token refresh etc.
+    uid = next;
+    setTimeout(() => start(session), 0);                      // don't call Supabase inside the callback
+  });
+}
+}

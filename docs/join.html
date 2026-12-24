@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join our rewards</title>
+<meta name="theme-color" content="#d7262b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.hero{padding:34px 0 26px}
+.hero p{font-size:18px;opacity:.95;margin-top:10px}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 26px}
+.perks div{background:var(--panel);border-radius:14px;padding:12px;text-align:center}
+.perks b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1.1;color:var(--redk)}
+.perks span{font-size:13px;color:var(--soft)}
+#joinForm{gap:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="narrow hero">
+    <h1 id="shop">Rewards</h1>
+    <p>Earn points on every repair and service, get reminders when your car is due, and save on your next visit.</p>
+  </div>
+  <div class="stripe"></div>
+</header>
+<main class="narrow" style="padding-bottom:50px">
+  <div id="setup"></div>
+  <div id="already" hidden class="notice">You already have a card on this phone. <a href="card.html" style="color:#16181d;font-weight:700">Open my card</a></div>
+  <div id="body">
+    <div class="perks">
+      <div><b id="pBonus">50</b><span>points just for joining</span></div>
+      <div><b id="pRate">1</b><span>point per $1 spent</span></div>
+      <div><b id="pReward">$25</b><span id="pGoal">at 500 points</span></div>
+    </div>
+    <h2>Get your card</h2>
+    <p class="muted">Takes 20 seconds. No app to download.</p>
+    <form class="form" id="joinForm" style="margin-top:14px" novalidate>
+      <label class="full">Your name<input id="jName" autocomplete="name" required></label>
+      <label class="full">Mobile number<input id="jPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" required></label>
+      <label class="full">Email (optional)<input id="jEmail" type="email" autocomplete="email"></label>
+      <label class="full">Your vehicle (optional)<input id="jCar" placeholder="2017 Honda Civic"></label>
+      <label class="full">Birthday (optional, for a birthday treat)<input id="jBday" type="date"></label>
+      <label class="check full"><input type="checkbox" id="jTexts" checked> <span>Text me service reminders and rewards from <span id="shopInline">this shop</span>. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+      <div class="err full" id="jErr" aria-live="polite"></div>
+      <div class="full"><button class="red" type="submit" id="jBtn" style="width:100%">Create my card</button></div>
+    </form>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { sb } = Shop;
+const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
+try { if (localStorage.getItem('cardToken')) $('already').hidden = false; } catch (_) {}
+function gone(msg) { $('body').innerHTML = `<div class="panel" style="margin-top:20px"><h2>${Shop.esc(msg)}</h2><p class="muted">Ask the shop for their rewards link or scan the poster at the counter.</p></div>`; }
+if (!sb) { Shop.setupNotice($('setup')); }
+else if (!slug) gone('This link is missing the shop name');
+else sb.rpc('get_shop', { p_slug: slug }).then(({ data, error }) => {
+  if (error || !data || !data.open) return gone('We couldn\u2019t find this shop');
+  try { localStorage.setItem('lastShop', data.slug); } catch (_) {}
+  document.title = 'Join ' + data.name + ' rewards';
+  $('shop').textContent = data.name + ' Rewards';
+  $('shopInline').textContent = data.name;
+  $('pBonus').textContent = data.bonus;
+  $('pRate').textContent = data.rate;
+  const m = data.reward.match(/\$\d+/);
+  $('pReward').textContent = m ? m[0] : 'Free';
+  $('pGoal').textContent = (m ? data.reward.replace(/^\$\d+\s*/, '') : data.reward) + ' at ' + data.goal + ' pts';
+});
+$('joinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('jErr').textContent = '';
+  if (!$('jName').value.trim()) return $('jErr').textContent = 'Please enter your name.';
+  if (Shop.digits($('jPhone').value).length < 10) return $('jErr').textContent = 'Please enter a 10-digit phone number.';
+  if (!sb) return $('jErr').textContent = 'This page isn\u2019t connected yet.';
+  $('jBtn').disabled = true; $('jBtn').textContent = 'Creating your card\u2026';
+  const { data, error } = await sb.rpc('join_rewards', {
+    p_slug: slug, p_name: $('jName').value, p_phone: $('jPhone').value, p_email: $('jEmail').value,
+    p_vehicle: $('jCar').value, p_birthday: $('jBday').value || null, p_texts_ok: $('jTexts').checked
+  });
+  if (error) { $('jErr').textContent = Shop.friendly(error); $('jBtn').disabled = false; $('jBtn').textContent = 'Create my card'; return; }
+  try { localStorage.setItem('cardToken', data.token); } catch (_) {}
+  location.href = 'card.html?t=' + encodeURIComponent(data.token) + '&new=1';
+});
+}
+</script>
+</body>
+</html>

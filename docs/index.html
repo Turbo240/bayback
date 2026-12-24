@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BayBack: rewards and service reminders for repair shops</title>
+<meta name="description" content="BayBack brings cars back to your bays. A digital rewards card and service reminders built for independent auto repair shops. Set up in an afternoon. 14-day free trial.">
+<meta name="theme-color" content="#d7262b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+.logo{font-family:"Barlow Condensed";font-weight:800;font-size:30px;color:#fff;text-decoration:none;letter-spacing:.01em}
+.nav .links{display:flex;gap:8px;align-items:center}
+.nav .links a{color:#fff;font-weight:600;text-decoration:none;padding:8px 10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding-top:26px;padding-bottom:64px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding-bottom:44px}}
+.hero h1{font-size:clamp(44px,8vw,84px)!important;font-weight:800;line-height:.95}
+.hero p{font-size:clamp(18px,2.2vw,21px);max-width:34em;opacity:.95;margin:18px 0 24px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn.white{background:#fff;color:#d7262b}.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.phone{justify-self:center;width:min(330px,100%);background:#16181d;border-radius:40px;padding:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.phone .scr{background:#fff;border-radius:28px;padding:16px 14px 18px;color:#16181d;display:grid;gap:12px}
+.phone .lcard{max-width:none;min-height:0;padding:16px}
+.phone .lcard h3{font-size:19px}.phone .lcard .pnum{font-size:44px}
+.mini{background:#f2f3f5;border-radius:14px;padding:12px;font-size:14px}
+.mini b{display:block;font-family:"Barlow Condensed";font-size:22px}
+section.band2{padding:64px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:28px}
+.feat{border-top:4px solid var(--red);padding-top:16px}
+.feat h3{font-size:26px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:26px;counter-reset:s}
+.steps div{background:var(--panel);border-radius:16px;padding:18px;counter-increment:s}
+.steps div::before{content:counter(s);display:block;font-family:"Barlow Condensed";font-weight:800;font-size:44px;line-height:1;color:var(--redk)}
+.dark{background:#16181d;color:#fff}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:28px;max-width:860px}
+.plan{background:#22262d;border-radius:20px;padding:24px;display:grid;gap:10px;align-content:start}
+.plan.hot{background:#fff;color:#16181d}
+.plan .amt{font-family:"Barlow Condensed";font-weight:800;font-size:56px;line-height:1}
+.plan ul{margin:0;padding-left:20px}
+.plan li{margin:4px 0}
+footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap nav">
+    <a class="logo" href="index.html">BayBack</a>
+    <div class="links"><a href="#pricing">Pricing</a><a href="app.html">Sign in</a></div>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <h1>Bring cars back to your bays.</h1>
+      <p>BayBack gives your customers a rewards card on their phone and reminds them when their car is due. Built for independent repair shops, and ready to go in an afternoon.</p>
+      <div class="cta"><a class="btn white" href="app.html#signup">Start your 14-day free trial</a><a class="btn ghost" href="#how">See how it works</a></div>
+      <p class="small" style="font-size:15px;margin-top:14px;opacity:.85">No card needed. No app for customers to download. Works with whatever shop software you use now.</p>
+    </div>
+    <div class="phone" aria-label="Example of a customer's rewards card">
+      <div class="scr">
+        <div class="lcard" aria-hidden="true">
+          <div><h3>Main Street Auto</h3><div style="opacity:.85;font-size:13px">Rewards member</div></div>
+          <div class="mid"><div><div class="pnum">420</div><div style="opacity:.9;font-size:14px">points</div></div>
+            <div class="qr" style="width:78px"><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#16181d" fill-rule="evenodd"/><path d="M4 4h1v1H4zM6 5h1v2H6zM4 6h1v1H4zM5 4h1v1H5z" fill="#16181d"/></svg></div></div>
+          <div><div class="meter"><i style="width:84%"></i></div><div style="font-size:12px;padding-bottom:8px">80 points to $25 off your next service</div></div>
+          <div class="stripe"></div>
+        </div>
+        <div class="mini"><span style="color:#5a6372">Next service</span><b>Oil change · Mar 14</b>2017 Honda Civic</div>
+        <div class="mini" style="background:#ffd23f"><b>"Hi Dana, your Civic is due for an oil change."</b>Reminder from your shop, sent in one tap</div>
+      </div>
+      <p class="small" style="color:#9aa3b1;text-align:center;margin:10px 0 2px">Example card</p>
+    </div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<section class="band2" id="how">
+  <div class="wrap">
+    <h2 style="font-size:clamp(32px,5vw,48px)">Everything a shop needs to keep customers coming back</h2>
+    <div class="grid3">
+      <div class="feat"><h3>A rewards card on their phone</h3><p class="muted">Customers scan a poster at your counter and get a card with points, a QR code and their service history. No app to install.</p></div>
+      <div class="feat"><h3>Service reminders that bring cars back</h3><p class="muted">Set the next oil change, rotation or inspection when the job is done. BayBack lists who's due and writes the text for you.</p></div>
+      <div class="feat"><h3>Win back the ones you're losing</h3><p class="muted">See who's active, cooling off, at risk or gone, sorted by what they've spent with you, with a ready-to-send message for each.</p></div>
+      <div class="feat"><h3>Fast at the counter</h3><p class="muted">Scan the card with any phone or tablet camera, type the invoice total, done. Points are added from your own rules.</p></div>
+      <div class="feat"><h3>Your rules</h3><p class="muted">Points per dollar, sign-up bonus, the reward itself. Change them any time and every card updates.</p></div>
+      <div class="feat"><h3>Safe and separate</h3><p class="muted">Each shop's customers are private to that shop. Staff can't edit a point balance by hand, and every change is logged.</p></div>
+    </div>
+    <h2 style="font-size:clamp(28px,4vw,40px);margin-top:64px">Up and running in an afternoon</h2>
+    <div class="steps">
+      <div><b>Create your shop</b><p class="muted">Pick your name and link. Your 14-day trial starts right away.</p></div>
+      <div><b>Set your rewards</b><p class="muted">For example: 1 point per dollar, $25 off every 500 points.</p></div>
+      <div><b>Print your poster</b><p class="muted">Tape it at the counter. Customers scan it and join in 20 seconds.</p></div>
+      <div><b>Log jobs, send reminders</b><p class="muted">Scan, enter the total, and check the dashboard each Monday.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band2 dark" id="pricing">
+  <div class="wrap">
+    <h2 style="font-size:clamp(32px,5vw,48px)">Simple pricing</h2>
+    <p style="color:#9aa3b1">Every plan starts with 14 days free. Cancel any time.</p>
+    <div class="price">
+      <div class="plan"><div>Starter</div><div class="amt">$39<span style="font-size:20px">/mo</span></div>
+        <ul><li>Unlimited customers</li><li>Rewards cards and counter poster</li><li>Service reminders and win-back lists</li><li>Up to 3 staff logins</li></ul></div>
+      <div class="plan hot"><div>Pro</div><div class="amt">$79<span style="font-size:20px">/mo</span></div>
+        <ul><li>Everything in Starter</li><li>Unlimited staff and up to 5 locations</li><li>Automatic reminder texts (coming soon)</li><li>Priority support</li></ul>
+        <a class="btn red" href="app.html#signup" style="margin-top:6px">Start free trial</a></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap row" style="justify-content:space-between"><span>© 2026 BayBack</span><span><a href="app.html">Sign in</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+</body>
+</html>

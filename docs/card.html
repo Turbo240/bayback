@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Cartech card</title>
+<meta name="theme-color" content="#d7262b">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cartech Card">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- No manifest on purpose: "Add to Home Screen" then keeps this card's private link. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+body{padding-top:env(safe-area-inset-top)}
+.top{background:var(--red);padding:22px 0 70px}
+.cardwrap{margin-top:-58px;display:grid;justify-items:center}
+.welcome{background:var(--hz);color:#16181d;border-radius:14px;padding:14px 16px;margin:18px 0 0;font-weight:500}
+.info{display:grid;gap:12px;margin-top:22px}
+.info .panel{padding:16px 18px}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:28px;line-height:1.1}
+details.save summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.save ol{margin:6px 0 4px;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="top"></div>
+<main class="narrow" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">
+  <div id="setup"></div>
+  <div class="cardwrap" id="cardBox"><div class="lcard" style="opacity:.6"><div><h3>Loading your card…</h3></div><div></div><div></div><div class="stripe"></div></div></div>
+  <div id="welcome" class="welcome" hidden>You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
+  <div class="info" id="info"></div>
+  <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
+const qs = new URLSearchParams(location.search);
+let token = qs.get('t'), lastSlug = '';
+try { lastSlug = localStorage.getItem('lastShop') || ''; } catch (_) {}
+try { if (token) localStorage.setItem('cardToken', token); else token = localStorage.getItem('cardToken'); } catch (_) {}
+// Keep the private link in the address bar so "Add to Home Screen" saves it.
+if (token && !qs.get('t')) history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token));
+if (qs.get('new')) { $('welcome').hidden = false; history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token)); }
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+function noCard(msg) {
+  $('cardBox').innerHTML = `<div class="panel" style="margin-top:70px;width:100%"><h2>${esc(msg)}</h2>
+    <p class="muted">If you already joined, ask us at the counter and we'll text you your card link.</p>
+    ${lastSlug ? `<p><a class="btn red" href="join.html?s=${encodeURIComponent(lastSlug)}">Join rewards</a></p>` : ''}</div>`;
+}
+
+async function load() {
+  if (!sb) { Shop.setupNotice($('setup')); noCard('Card not available yet'); return; }
+  if (!token) { noCard('No card on this phone yet'); return; }
+  const { data: c, error } = await sb.rpc('get_card', { p_token: token });
+  if (error) { noCard(Shop.friendly(error)); return; }
+  if (!c) { try { localStorage.removeItem('cardToken'); } catch (_) {} noCard('We couldn\u2019t find that card'); return; }
+  const s = c.shop, pts = c.points, pct = Math.min(100, pts / s.goal * 100), left = Math.max(0, s.goal - pts);
+  document.title = s.name + ' rewards card';
+  try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
+  $('cardBox').innerHTML = `<div class="lcard" aria-label="Rewards card">
+    <div><h3>${esc(s.name)}</h3><div style="opacity:.85;font-size:14px">Rewards member</div></div>
+    <div class="mid"><div><div class="pnum">${pts}</div><div style="opacity:.9">points</div></div><div class="qr">${Shop.qrSvg(c.code)}</div></div>
+    <div><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(c.name)}</span><span>${esc(c.code)}</span></div>
+      <div class="meter"><i style="width:${pct}%"></i></div>
+      <div style="font-size:13px;opacity:.95;padding-bottom:8px">${left ? left + ' points to ' + esc(s.reward) : 'Reward ready: ' + esc(s.reward) + '. Mention it at the counter!'}</div></div>
+    <div class="stripe"></div></div>`;
+  const hist = (c.history || []).map(h => `<li><span>${esc(h.note || h.kind)}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
+      <span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span></li>`).join('');
+  $('info').innerHTML = `
+    <div class="panel"><div class="muted small">Next service</div>
+      <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : 'Not scheduled'}</div>
+      <div class="muted">${esc(c.next_service_note || (c.vehicle ? 'for your ' + c.vehicle : ''))}</div>
+      ${s.phone ? `<p style="margin-top:10px"><a class="btn alt" href="tel:${esc(Shop.digits(s.phone))}">Call to book: ${esc(s.phone)}</a></p>` : ''}</div>
+    <div class="panel"><div class="muted small">How it works</div>
+      <p><b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on repairs and service. <b>${esc(s.reward)}</b> every ${s.goal} points.</p></div>
+    ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>Save this card to your home screen</summary>
+      ${isIOS ? '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
+              : '<ol><li>Tap the <b>\u22EE</b> menu at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol>'}
+      <p class="small muted">This link is your private card. Don't share it.</p>
+      <button class="alt" type="button" id="copyLink">Copy my card link</button></details>`}
+    <div class="panel"><div class="muted small">Your points history</div><ul class="hist">${hist || '<li class="muted">Nothing yet.</li>'}</ul></div>
+    ${s.address ? `<p class="muted small" style="text-align:center">${esc(s.name)} · ${esc(s.address)}</p>` : ''}`;
+  const cp = $('copyLink');
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast('Link copied'); } catch (_) { Shop.toast(location.href); } };
+}
+load();
+// Refresh points when the customer comes back to the card.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+</script>
+</body>
+</html>

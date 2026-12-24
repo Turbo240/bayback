@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BayBack</title>
+<meta name="theme-color" content="#d7262b">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="BayBack: rewards and service reminders for auto repair shops.">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
+header h1{font-size:clamp(28px,5vw,40px)!important}
+header .who{font-size:14px;opacity:.9;display:flex;gap:10px;align-items:center}
+header .who button{min-height:38px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;padding:0 12px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:9px 14px;border-radius:99px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:var(--red)}
+main.wrap{padding-top:24px;padding-bottom:60px}
+.view{display:none}.view.on{display:block}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px}
+@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}}
+.search{display:flex;gap:8px;margin-top:12px}.search input{flex:1}
+.list{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line);max-height:60vh;overflow:auto}
+.list li>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.list li>button:focus-visible{outline:3px solid var(--hz)}
+.list li>button[aria-pressed=true]{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
+.list .pts{font-family:"Barlow Condensed";font-size:22px;font-weight:700;grid-row:span 2;align-self:center}
+details.box{margin-top:14px;background:var(--panel);border-radius:14px;padding:4px 16px}
+details.box summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center}
+details.box .form{padding-bottom:16px}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(48px,9vw,72px);line-height:1;color:var(--redk)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.act{background:var(--bg);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0 26px}
+.stat{background:var(--panel);border-radius:16px;padding:16px}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:42px;font-weight:800;line-height:1}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.dash{grid-template-columns:minmax(0,1fr)}}
+.seg{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:7px 0}
+.seg .bar{height:22px;border-radius:6px;background:var(--line);overflow:hidden}.seg .bar i{display:block;height:100%}
+.due{list-style:none;padding:0;margin:10px 0 0}
+.due li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.due .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.due .btn,.due button{min-height:40px;padding:0 12px;font-size:14px}
+#scanner{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:10;padding:20px}
+#scanner.on{display:grid}
+#scanner .box{width:min(440px,100%);display:grid;gap:12px;color:#fff;text-align:center}
+#scanner video{width:100%;border-radius:16px;background:#000;aspect-ratio:1;object-fit:cover;border:4px solid var(--hz)}
+.login{max-width:420px;margin:30px auto}
+.team li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <h1 id="shopName">BayBack</h1>
+    <div class="who" id="who" hidden><select id="shopPick" hidden aria-label="Switch shop" style="min-height:38px;width:auto;background:rgba(255,255,255,.18);color:#fff;border:0"></select><span id="whoName"></span><button type="button" id="signOut">Sign out</button></div>
+  </div>
+  <nav class="wrap" id="nav" hidden aria-label="Views">
+    <a href="#desk">Front desk</a><a href="#dashboard">Dashboard</a><a href="#program">Program</a>
+  </nav>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+<div id="setup"></div>
+
+<section id="v-login" class="view">
+  <form class="login panel form" id="loginForm">
+    <h2 class="full" id="authTitle">Sign in</h2>
+    <p class="full muted" id="authSub">For shop owners and staff.</p>
+    <label class="full">Email<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="full">Password<input id="lPass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <div class="err full" id="lErr" aria-live="polite"></div>
+    <button class="red full" type="submit" id="lBtn">Sign in</button>
+    <p class="full muted small" id="authSwap">New to BayBack? <a href="#signup">Start your free 14-day trial</a></p>
+  </form>
+</section>
+
+<section id="v-newshop" class="view">
+  <form class="login panel form" id="shopForm" style="max-width:520px">
+    <h2 class="full">Set up your shop</h2>
+    <p class="full muted">Your 14-day free trial starts now. No card needed.</p>
+    <label class="full">Shop name<input id="cName" required placeholder="Main Street Auto"></label>
+    <label class="full">Your rewards link
+      <input id="cSlug" required pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" placeholder="main-street-auto" autocapitalize="none" spellcheck="false">
+      <span class="small muted" id="cSlugPrev" style="display:block;margin-top:4px;overflow-wrap:anywhere"></span></label>
+    <label class="full">Shop phone<input id="cPhone" type="tel"></label>
+    <div class="err full" id="cErr"></div>
+    <button class="red full" type="submit" id="cBtn">Create my shop</button>
+    <p class="full muted small">Here to work at a shop that already uses BayBack? Give your email to the owner. Once they add you to their team, tap <a href="#" id="recheck">check again</a>.</p>
+  </form>
+</section>
+
+<div id="trial" class="notice" hidden style="margin-top:0"></div>
+
+<section id="v-desk" class="view">
+  <div class="desk">
+    <div>
+      <h2>Find a customer</h2>
+      <div class="search">
+        <input id="q" type="search" placeholder="Name, phone, car or card code" aria-label="Search customers" autocomplete="off">
+        <button class="red" type="button" id="scanBtn">Scan card</button>
+      </div>
+      <ul class="list" id="list"></ul>
+      <details class="box" id="newBox">
+        <summary>+ Add a new customer</summary>
+        <form class="form" id="newForm">
+          <label class="full">Full name<input id="nName" required></label>
+          <label>Mobile<input id="nPhone" type="tel" inputmode="tel"></label>
+          <label>Email<input id="nEmail" type="email"></label>
+          <label class="full">Vehicle<input id="nCar" placeholder="2017 Honda Civic"></label>
+          <label>Mileage<input id="nMiles" type="number" inputmode="numeric" min="0"></label>
+          <label>Birthday<input id="nBday" type="date"></label>
+          <div class="err full" id="nErr"></div>
+          <div class="full"><button class="red" type="submit">Create card</button></div>
+        </form>
+      </details>
+    </div>
+    <div class="panel" id="detail">
+      <div id="dEmpty" class="empty">Scan a card or pick a customer to log a job, redeem a reward or set their next service.</div>
+      <div id="dBody" hidden>
+        <div id="dInfo"></div>
+        <div class="acts">
+          <form class="act" id="earnForm">
+            <h3>Log a job</h3>
+            <label>Invoice total ($)<input id="eAmt" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
+            <label>Work done<input id="eNote" placeholder="Brakes, oil change…"></label>
+            <label>Odometer (optional)<input id="eMiles" type="number" inputmode="numeric" min="0"></label>
+            <button class="red" type="submit" id="eBtn">Add points</button>
+          </form>
+          <form class="act" id="svcForm">
+            <h3>Next service</h3>
+            <label>Due date<input id="sDate" type="date"></label>
+            <label>What's due<input id="sNote" placeholder="Oil change at 64,000 mi"></label>
+            <div class="row"><button type="submit">Save</button><button class="alt" type="button" data-plus="90">+3 months</button><button class="alt" type="button" data-plus="180">+6 months</button></div>
+          </form>
+        </div>
+        <div class="act" style="margin-top:14px">
+          <h3>Reward</h3>
+          <div id="rInfo" class="muted"></div>
+          <div class="row"><button class="red" id="redeemBtn" type="button">Redeem reward</button><a class="btn alt" id="sendLink" href="#">Text card link</a></div>
+        </div>
+        <details class="box" id="editBox">
+          <summary>Edit contact details</summary>
+          <form class="form" id="editForm">
+            <label class="full">Name<input id="xName" required></label>
+            <label>Mobile<input id="xPhone" type="tel"></label>
+            <label>Email<input id="xEmail" type="email"></label>
+            <label class="full">Vehicle<input id="xCar"></label>
+            <label>Mileage<input id="xMiles" type="number" min="0"></label>
+            <label class="check full"><input type="checkbox" id="xTexts"> OK to text reminders</label>
+            <div class="full row"><button type="submit">Save changes</button></div>
+          </form>
+        </details>
+        <details class="box owner" id="adjBox" hidden>
+          <summary>Owner: correct points or delete</summary>
+          <form class="form" id="adjForm">
+            <label>Points (+ or −)<input id="aPts" type="number" step="1" required></label>
+            <label>Reason<input id="aNote" placeholder="Wrong invoice total"></label>
+            <div class="full row"><button type="submit">Apply correction</button><button class="alt" type="button" id="delBtn">Delete customer</button></div>
+          </form>
+        </details>
+        <h3 style="margin-top:22px">History</h3>
+        <ul class="hist" id="dHist"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="v-dashboard" class="view">
+  <h2 id="dashHead">Dashboard</h2>
+  <div class="stats" id="stats"></div>
+  <div class="dash">
+    <div class="panel">
+      <h3>Who's coming back</h3>
+      <p class="muted small">Days since last visit: active up to 60, cooling to 120, at risk to 240, lost after that.</p>
+      <div id="segs"></div>
+      <h3 style="margin-top:22px">Worth a call</h3>
+      <p class="muted small">At-risk and lost customers who spent the most.</p>
+      <ul class="due" id="risk"></ul>
+    </div>
+    <div class="panel">
+      <h3>Service reminders</h3>
+      <p class="muted small">Overdue and due in the next 30 days. "Text" opens your phone's messages with the reminder written.</p>
+      <ul class="due" id="due"></ul>
+      <h3 style="margin-top:22px">Rewards waiting</h3>
+      <ul class="due" id="ready"></ul>
+      <h3 style="margin-top:22px">Birthdays this month</h3>
+      <ul class="due" id="bdays"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-program" class="view">
+  <h2>Program</h2>
+  <p class="muted" id="progNote">How points work at your shop. Changes show on every card right away.</p>
+  <form class="form panel" id="progForm" style="max-width:760px;margin-top:12px">
+    <label class="full">Shop name<input id="pShop" required></label>
+    <label>Card code letters<input id="pPrefix" maxlength="3" pattern="[A-Za-z]{2,3}" style="text-transform:uppercase"></label>
+    <label>Points per $1<input id="pRate" type="number" min="0.1" step="0.1" required></label>
+    <label>Points for a reward<input id="pGoal" type="number" min="1" step="1" required></label>
+    <label>Sign-up bonus<input id="pBonus" type="number" min="0" step="1" required></label>
+    <label class="full">Reward<input id="pReward" required></label>
+    <label>Shop phone<input id="pPhone" type="tel"></label>
+    <label>Shop address<input id="pAddr"></label>
+    <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
+  </form>
+  <div class="panel" style="max-width:760px;margin-top:20px">
+    <h3>Get customers signed up</h3>
+    <p class="muted small">Customers join from this link. Put it on the counter poster, your receipts, your website and your Google profile.</p>
+    <div class="row" style="align-items:center;margin-top:10px">
+      <code id="joinLink" style="flex:1 1 260px;padding:10px 12px"></code>
+      <button class="alt" type="button" id="copyJoin">Copy link</button>
+      <a class="btn red" id="posterLink" href="poster.html" target="_blank" rel="noopener">Print counter poster</a>
+    </div>
+  </div>
+  <div class="panel owner" style="max-width:760px;margin-top:20px" hidden id="teamBox">
+    <h3>Team</h3>
+    <p class="muted small">Ask your employee to create a BayBack account at this same page (“Start your free trial”, then stop at “Set up your shop”). Then enter their email here.</p>
+    <ul class="hist team" id="team"></ul>
+    <form class="row" id="teamForm" style="margin-top:12px">
+      <label>Email<input id="tEmail" type="email" required></label>
+      <label>Name<input id="tName"></label>
+      <button type="submit">Add to team</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<div id="scanner" role="dialog" aria-modal="true" aria-label="Scan a card">
+  <div class="box">
+    <video id="video" playsinline muted></video>
+    <div id="scanMsg">Point the camera at the QR code on the customer's card.</div>
+    <button class="alt" type="button" id="scanClose" style="color:#fff;border-color:#fff">Cancel</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
