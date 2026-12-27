@@ -52,3 +52,17 @@ label>input,label>select,label>textarea{margin-top:4px}
 .qr svg{width:100%;height:100%;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.noprint{display:none!important}}
+/* Car picker */
+.veh{display:grid;gap:8px;margin-top:4px}
+.veh-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+@media(max-width:420px){.veh-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.veh-row>:last-child{grid-column:1/-1}}
+.veh-vin{display:flex;gap:8px}.veh-vin input{flex:1;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.veh-vin button{flex:none}
+.veh-note:empty{display:none}
+/* Address suggestions */
+.addr-list{position:absolute;left:0;right:0;top:100%;z-index:15;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.35);overflow:hidden}
+.addr-list button{all:unset;box-sizing:border-box;display:block;width:100%;padding:11px 12px;cursor:pointer;color:var(--ink);font-size:15px;border-bottom:1px solid var(--line)}
+.addr-list button span{display:block;font-size:13px;color:var(--soft)}
+.addr-list button:hover,.addr-list button[aria-selected=true]{background:var(--panel)}
+.addr-credit{font-size:11px;color:var(--soft);padding:4px 12px;text-align:right}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}

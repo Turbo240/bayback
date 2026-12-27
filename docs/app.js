@@ -20,6 +20,7 @@ const textDue = c => `Hi ${first(c)}, it's ${S.name}. Your ${c.vehicle || 'vehic
 const textBack = c => `Hi ${first(c)}, it's ${S.name}. We haven't seen your ${c.vehicle || 'car'} in a while. You have ${c.points} reward points waiting. Reply to book${shopPhone()}.`;
 const textReward = c => `Hi ${first(c)}, good news from ${S.name}: you've earned ${S.reward_text}! Mention it on your next visit. Your card: ${cardUrl(c)}`;
 const textLink = c => `Hi ${first(c)}, here's your ${S.name} rewards card. Save it to your home screen: ${cardUrl(c)}`;
+const textReview = c => `Hi ${first(c)}, thanks for choosing ${S.name}! If we took good care of your ${c.vehicle || 'car'}, would you leave us a quick Google review? It really helps a small shop: ${S.review_url}`;
 const textBday = c => `Happy birthday ${first(c)}! From all of us at ${S.name}. Stop by this month and we'll take care of you.`;
 const smsBtn = (c, body, label = 'Text') => c.phone && c.texts_ok !== false ? `<a class="btn alt" href="${esc(Shop.smsLink(c.phone, body))}">${label}</a>` : '';
 function busy(btn, on, text) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.textContent = text || 'Saving…'; btn.disabled = true; } else { btn.textContent = btn.dataset.t || btn.textContent; btn.disabled = false; } }
@@ -181,6 +182,8 @@ async function renderDetail() {
   $('redeemBtn').disabled = !ready;
   const sl = $('sendLink');
   if (c.phone) { sl.href = Shop.smsLink(c.phone, textLink(c)); sl.hidden = false; } else sl.hidden = true;
+  const ar = $('askReview');
+  if (c.phone && S.review_url && c.texts_ok !== false) { ar.href = Shop.smsLink(c.phone, textReview(c)); ar.hidden = false; } else ar.hidden = true;
   let h = histCache.get(c.id);
   if (!h) {
     $('dHist').innerHTML = '<li class="muted">Loading…</li>';
@@ -196,7 +199,7 @@ function select(id) {
   if (c) {
     $('sDate').value = c.next_service_date || ''; $('sNote').value = c.next_service_note || '';
     $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = '';
-    $('xName').value = c.name; $('xPhone').value = c.phone; $('xEmail').value = c.email; $('xCar').value = c.vehicle;
+    $('xName').value = c.name; $('xPhone').value = c.phone; $('xEmail').value = c.email; $('xCar')._setVehicle ? $('xCar')._setVehicle(c.vehicle) : ($('xCar').value = c.vehicle);
     $('xMiles').value = c.mileage ?? ''; $('xTexts').checked = c.texts_ok !== false;
     $('editBox').open = false; $('adjBox').open = false;
   }
@@ -324,6 +327,11 @@ function renderDash() {
   $('risk').innerHTML = risk.map(c => li(c, `${daysSince(c)} days away · ${money(c.spent)} lifetime`, smsBtn(c, textBack(c)))).join('') || '<li class="muted">Nobody at risk right now.</li>';
   $('due').innerHTML = due.map(({ c, d }) => li(c, `<span class="chip"${d < 0 ? ' style="background:var(--red);color:#fff"' : ''}>${d < 0 ? -d + ' days overdue' : d === 0 ? 'today' : 'in ' + d + ' days'}</span> ${esc(c.next_service_note || 'Service')}`, smsBtn(c, textDue(c)))).join('') || '<li class="muted">No services due in the next 30 days.</li>';
   $('ready').innerHTML = all.filter(c => c.points >= S.reward_goal).map(c => li(c, `${c.points} points`, smsBtn(c, textReward(c)))).join('') || '<li class="muted">No unclaimed rewards.</li>';
+  const weekAgo = Date.now() - 7 * DAY, seen = new Set();
+  const revs = recent.filter(a => a.kind === 'earn' && new Date(a.created_at).getTime() >= weekAgo).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .map(a => C.get(a.customer_id)).filter(c => c && !seen.has(c.id) && seen.add(c.id));
+  if (!S.review_url) { $('reviewHint').innerHTML = 'Add your Google review link in <a href="#program">Program</a> to send review requests in one tap.'; $('reviews').innerHTML = ''; }
+  else { $('reviewHint').textContent = 'Customers who came in during the last 7 days.'; $('reviews').innerHTML = revs.slice(0, 10).map(c => li(c, `last visit ${fmtD(c.last_visit_at)}`, smsBtn(c, textReview(c), 'Ask'))).join('') || '<li class="muted">No visits in the last 7 days.</li>'; }
   const m = new Date().getMonth();
   $('bdays').innerHTML = all.filter(c => c.birthday && parseD(c.birthday).getMonth() === m).sort((a, b) => parseD(a.birthday).getDate() - parseD(b.birthday).getDate())
     .map(c => li(c, fmtD(c.birthday).replace(/,? \d{4}$/, ''), smsBtn(c, textBday(c)))).join('') || '<li class="muted">No birthdays on file this month.</li>';
@@ -337,17 +345,20 @@ function applySettings() {
   document.title = S.name + ' · BayBack';
   $('joinLink').textContent = joinUrl(S.slug);
   $('posterLink').href = 'poster.html?s=' + encodeURIComponent(S.slug);
-  const map = { pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address' };
+  const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address' };
   for (const id in map) { if (document.activeElement !== $(id)) $(id).value = S[map[id]] ?? ''; $(id).disabled = !isOwner; }
   $('pBtn').hidden = !isOwner;
+  $('findOnMaps').href = Extras.mapsLink(S.name, S.address);
   $('copyJoin').onclick = async () => { try { await navigator.clipboard.writeText(joinUrl(S.slug)); toast('Link copied'); } catch (_) { toast(joinUrl(S.slug)); } };
   $('progNote').textContent = isOwner ? 'How points work at your shop. Changes show on every card right away.' : 'Only the owner can change the program.';
 }
 $('progForm').addEventListener('submit', async e => {
-  e.preventDefault(); const btn = $('pBtn'); busy(btn, true);
+  e.preventDefault(); const btn = $('pBtn');
+  if ($('pReview').value.trim() && !Extras.safeHttps($('pReview').value.trim())) return toast('The review link should start with https://');
+  busy(btn, true);
   const { data, error } = await sb.from('shops').update({
     name: $('pShop').value.trim(), code_prefix: ($('pPrefix').value.trim().toUpperCase() || 'BB'), points_per_dollar: Number($('pRate').value), reward_goal: Math.round(Number($('pGoal').value)),
-    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim()
+    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim(), review_url: Extras.safeHttps($('pReview').value.trim())
   }).eq('id', shop.id).select().single();
   busy(btn, false);
   if (error) return toast(friendly(error));
@@ -373,6 +384,7 @@ $('team').addEventListener('click', async e => {
 });
 
 /* ---------- boot ---------- */
+if (window.Extras) { Extras.enhanceVehicle($('nCar'), { vin: true }); Extras.enhanceVehicle($('xCar'), { vin: true }); Extras.enhanceAddress($('pAddr')); }
 if (!sb) { Shop.setupNotice($('setup')); route(); $('lBtn').disabled = true; }
 else {
   let uid;

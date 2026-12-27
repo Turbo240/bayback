@@ -115,7 +115,7 @@ details.box .form{padding-bottom:16px}
           <label class="full">Full name<input id="nName" required></label>
           <label>Mobile<input id="nPhone" type="tel" inputmode="tel"></label>
           <label>Email<input id="nEmail" type="email"></label>
-          <label class="full">Vehicle<input id="nCar" placeholder="2017 Honda Civic"></label>
+          <label class="full">Vehicle<input id="nCar"></label>
           <label>Mileage<input id="nMiles" type="number" inputmode="numeric" min="0"></label>
           <label>Birthday<input id="nBday" type="date"></label>
           <div class="err full" id="nErr"></div>
@@ -145,7 +145,7 @@ details.box .form{padding-bottom:16px}
         <div class="act" style="margin-top:14px">
           <h3>Reward</h3>
           <div id="rInfo" class="muted"></div>
-          <div class="row"><button class="red" id="redeemBtn" type="button">Redeem reward</button><a class="btn alt" id="sendLink" href="#">Text card link</a></div>
+          <div class="row"><button class="red" id="redeemBtn" type="button">Redeem reward</button><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
         </div>
         <details class="box" id="editBox">
           <summary>Edit contact details</summary>
@@ -192,6 +192,9 @@ details.box .form{padding-bottom:16px}
       <ul class="due" id="due"></ul>
       <h3 style="margin-top:22px">Rewards waiting</h3>
       <ul class="due" id="ready"></ul>
+      <h3 style="margin-top:22px">Ask for a review</h3>
+      <p class="muted small" id="reviewHint">Customers who came in during the last 7 days.</p>
+      <ul class="due" id="reviews"></ul>
       <h3 style="margin-top:22px">Birthdays this month</h3>
       <ul class="due" id="bdays"></ul>
     </div>
@@ -209,7 +212,10 @@ details.box .form{padding-bottom:16px}
     <label>Sign-up bonus<input id="pBonus" type="number" min="0" step="1" required></label>
     <label class="full">Reward<input id="pReward" required></label>
     <label>Shop phone<input id="pPhone" type="tel"></label>
-    <label>Shop address<input id="pAddr"></label>
+    <label class="full">Shop address<input id="pAddr" placeholder="Start typing your street address"></label>
+    <label class="full">Google review link
+      <input id="pReview" type="url" inputmode="url" placeholder="https://g.page/r/…/review" autocapitalize="none" spellcheck="false">
+      <span class="small muted" style="display:block;margin-top:4px">Customers see a "Leave us a review" button on their card, and you can text review requests. To get the link: open Google Maps, find your shop, tap <b>Reviews</b>, then <b>Share review form</b> (or in your Google Business Profile, <b>Ask for reviews</b>) and copy the link. <a id="findOnMaps" href="#" target="_blank" rel="noopener">Find my shop on Google Maps</a></span></label>
     <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
   </form>
   <div class="panel" style="max-width:760px;margin-top:20px">
@@ -247,6 +253,7 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=1798379466"></script>
 <script src="lib.js?v=1798379466"></script>
-<script src="app.js?v=1798379466"></script>
+<script src="extras.js?v=1798382640"></script>
+<script src="app.js?v=1798382640"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@
       <label class="full">Your name<input id="jName" autocomplete="name" required></label>
       <label class="full">Mobile number<input id="jPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" required></label>
       <label class="full">Email (optional)<input id="jEmail" type="email" autocomplete="email"></label>
-      <label class="full">Your vehicle (optional)<input id="jCar" placeholder="2017 Honda Civic"></label>
+      <label class="full">Your vehicle (optional)<input id="jCar"></label>
       <label class="full">Birthday (optional, for a birthday treat)<input id="jBday" type="date"></label>
       <label class="check full"><input type="checkbox" id="jTexts" checked> <span>Text me service reminders and rewards from <span id="shopInline">this shop</span>. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
       <div class="err full" id="jErr" aria-live="polite"></div>
@@ -54,10 +54,12 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=1798379466"></script>
-<script src="lib.js?v=1798379466"></script>
+<script src="lib.js?v=1798382640"></script>
+<script src="extras.js?v=1798382640"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb } = Shop;
+if (window.Extras) Extras.enhanceVehicle(document.getElementById('jCar'));
 const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
 try { if (localStorage.getItem('cardToken')) $('already').hidden = false; } catch (_) {}
 function gone(msg) { $('body').innerHTML = `<div class="panel" style="margin-top:20px"><h2>${Shop.esc(msg)}</h2><p class="muted">Ask the shop for their rewards link or scan the poster at the counter.</p></div>`; }
@@ -69,6 +71,7 @@ else sb.rpc('get_shop', { p_slug: slug }).then(({ data, error }) => {
   document.title = 'Join ' + data.name + ' rewards';
   $('shop').textContent = data.name + ' Rewards';
   $('shopInline').textContent = data.name;
+  if (data.address) { const a = document.createElement('p'); a.className = 'small'; a.style.marginTop = '10px'; a.innerHTML = Shop.esc(data.address) + ' · <a style="color:#fff;font-weight:600" target="_blank" rel="noopener">Directions</a>'; a.querySelector('a').href = Extras.mapsLink(data.name, data.address); document.querySelector('.hero').appendChild(a); }
   $('pBonus').textContent = data.bonus;
   $('pRate').textContent = data.rate;
   const m = data.reward.match(/\$\d+/);

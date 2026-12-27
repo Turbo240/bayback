@@ -40,7 +40,8 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=1798379466"></script>
-<script src="lib.js?v=1798379466"></script>
+<script src="lib.js?v=1798382640"></script>
+<script src="extras.js?v=1798382640"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -83,7 +84,9 @@ async function load() {
     <div class="panel"><div class="muted small">Next service</div>
       <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : 'Not scheduled'}</div>
       <div class="muted">${esc(c.next_service_note || (c.vehicle ? 'for your ' + c.vehicle : ''))}</div>
-      ${s.phone ? `<p style="margin-top:10px"><a class="btn alt" href="tel:${esc(Shop.digits(s.phone))}">Call to book: ${esc(s.phone)}</a></p>` : ''}</div>
+      <div class="btnrow">${s.phone ? `<a class="btn alt" href="tel:${esc(Shop.digits(s.phone))}">Call to book: ${esc(s.phone)}</a>` : ''}
+      ${s.address ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(Extras.mapsLink(s.name, s.address))}">Directions</a>` : ''}</div></div>
+    ${Extras.safeHttps(s.review_url) ? `<div class="panel"><div class="muted small">Happy with your service?</div><p style="margin:4px 0 10px">A quick Google review helps ${esc(s.name)} a lot.</p><a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.review_url))}">Leave us a Google review</a></div>` : ''}
     <div class="panel"><div class="muted small">How it works</div>
       <p><b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on repairs and service. <b>${esc(s.reward)}</b> every ${s.goal} points.</p></div>
     ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>Save this card to your home screen</summary>
