@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798413895">
+<link rel="stylesheet" href="app.css?v=1798415600">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -36,13 +36,26 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
   <div id="installSlot" style="margin-top:18px"></div>
   <div id="welcome" class="welcome" hidden>You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
   <div class="info" id="info"></div>
+  <details class="save panel" id="editMe" hidden style="margin-top:14px">
+    <summary>Edit my info</summary>
+    <form class="form" id="meForm" style="margin-top:12px" novalidate>
+      <label class="full">Name<input id="mName" autocomplete="name" required></label>
+      <label class="full">Mobile number<input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <label class="full">Email<input id="mEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="full">Vehicle<input id="mCar"></label>
+      <label class="check full"><input type="checkbox" id="mEmails"> <span>Email me when my next oil change is due</span></label>
+      <label class="check full"><input type="checkbox" id="mTexts"> <span>OK to text me reminders and rewards</span></label>
+      <div class="err full" id="mErr" aria-live="polite"></div>
+      <div class="full"><button class="red" type="submit" id="mBtn" style="width:100%">Save my info</button></div>
+    </form>
+  </details>
   <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798413895"></script>
-<script src="lib.js?v=1798413895"></script>
-<script src="extras.js?v=1798413895"></script>
+<script src="config.js?v=1798415600"></script>
+<script src="lib.js?v=1798415600"></script>
+<script src="extras.js?v=1798415600"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -114,11 +127,31 @@ async function load() {
       <button class="alt" type="button" id="copyLink">Copy my card link</button></details>`}
     <div class="panel"><div class="muted small">Your points history</div><ul class="hist">${hist || '<li class="muted">Nothing yet.</li>'}</ul></div>
     ${s.address ? `<p class="muted small" style="text-align:center">${esc(s.name)} · ${esc(s.address)}</p>` : ''}`;
+  if (!$('editMe').open) {
+    $('editMe').hidden = false;
+    $('mName').value = c.name || ''; $('mPhone').value = c.phone || ''; $('mEmail').value = c.email || '';
+    $('mCar')._setVehicle ? $('mCar')._setVehicle(c.vehicle || '') : ($('mCar').value = c.vehicle || '');
+    $('mEmails').checked = c.emails_ok !== false; $('mTexts').checked = c.texts_ok !== false;
+  }
   const et = $('emailToggle');
   if (et) et.onclick = async () => { et.disabled = true; const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: !c.emails_ok }); if (error) { et.disabled = false; return Shop.toast(Shop.friendly(error)); } Shop.toast(c.emails_ok ? 'Reminder emails stopped' : 'Reminder emails are back on'); load(); };
   const cp = $('copyLink');
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast('Link copied'); } catch (_) { Shop.toast(location.href); } };
 }
+if (window.Extras) Extras.enhanceVehicle($('mCar'));
+$('meForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('mErr').textContent = '';
+  if (!$('mName').value.trim()) return $('mErr').textContent = 'Please enter your name.';
+  if (Shop.digits($('mPhone').value).length < 10) return $('mErr').textContent = 'Please enter a 10-digit phone number.';
+  const em = $('mEmail').value.trim();
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return $('mErr').textContent = 'That email doesn\u2019t look right.';
+  $('mBtn').disabled = true; $('mBtn').textContent = 'Saving\u2026';
+  const { error } = await sb.rpc('update_my_card', { p_token: token, p_name: $('mName').value, p_phone: $('mPhone').value, p_email: em,
+    p_vehicle: $('mCar').value, p_emails_ok: $('mEmails').checked, p_texts_ok: $('mTexts').checked });
+  $('mBtn').disabled = false; $('mBtn').textContent = 'Save my info';
+  if (error) return $('mErr').textContent = Shop.friendly(error);
+  $('editMe').open = false; Shop.toast('Your info is saved'); load();
+});
 (async () => {
   if (qs.get('unsub') && token && sb) {
     history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token));
