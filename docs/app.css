@@ -151,3 +151,20 @@ label>input,label>select,label>textarea{margin-top:4px}
 @media(max-width:860px){.design-grid{grid-template-columns:minmax(0,1fr)}}
 
 .themes .sw.t-racing{padding-left:0}
+
+/* Oil change stamps */
+.stamps{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.stamps .st{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;opacity:.55;display:inline-grid;place-items:center;font-style:normal}
+.stamps .st.on{opacity:1;background:currentColor;box-shadow:inset 0 0 0 3px var(--bg)}
+.stamps .st.free{width:auto;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.4px;opacity:1;border-style:dashed}
+.lcard .stamps .st.on{box-shadow:inset 0 0 0 3px var(--c)}
+.lcard.lc-light .stamps .st.on{box-shadow:inset 0 0 0 3px #fff}
+.lc-stamps{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;color:var(--ct)}
+.stamps.big .st{width:26px;height:26px}
+.svc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 4px}
+.svc-chips label{display:inline-flex;margin:0}
+.svc-chips input{position:absolute;opacity:0;width:1px;height:1px}
+.svc-chips span{display:inline-block;padding:7px 12px;border-radius:99px;border:1.5px solid var(--line);font-weight:600;font-size:14px;cursor:pointer;background:var(--bg)}
+.svc-chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.svc-chips input:focus-visible+span{outline:3px solid var(--hz);outline-offset:2px}
+.svc-chips .oil span{border-color:var(--red)}

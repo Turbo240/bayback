@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798412108">
+<link rel="stylesheet" href="app.css?v=1798413895">
 <style>
 .hero{padding:34px 0 26px}
 .hero p{font-size:18px;opacity:.95;margin-top:10px}
@@ -45,6 +45,7 @@
       <label class="full">Email (optional)<input id="jEmail" type="email" autocomplete="email"></label>
       <label class="full">Your vehicle (optional)<input id="jCar"></label>
       <label class="full">Birthday (optional, for a birthday treat)<input id="jBday" type="date"></label>
+      <label class="check full" id="jEmailsWrap"><input type="checkbox" id="jEmails" checked> <span>Email me when my next oil change is due. Unsubscribe anytime.</span></label>
       <label class="check full"><input type="checkbox" id="jTexts" checked> <span>Text me service reminders and rewards from <span id="shopInline">this shop</span>. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
       <div class="err full" id="jErr" aria-live="polite"></div>
       <div class="full"><button class="red" type="submit" id="jBtn" style="width:100%">Create my card</button></div>
@@ -53,9 +54,9 @@
   <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798412108"></script>
-<script src="lib.js?v=1798412108"></script>
-<script src="extras.js?v=1798412108"></script>
+<script src="config.js?v=1798413895"></script>
+<script src="lib.js?v=1798413895"></script>
+<script src="extras.js?v=1798413895"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb } = Shop;
@@ -89,7 +90,7 @@ $('joinForm').addEventListener('submit', async e => {
   $('jBtn').disabled = true; $('jBtn').textContent = 'Creating your card\u2026';
   const { data, error } = await sb.rpc('join_rewards', {
     p_slug: slug, p_name: $('jName').value, p_phone: $('jPhone').value, p_email: $('jEmail').value,
-    p_vehicle: $('jCar').value, p_birthday: $('jBday').value || null, p_texts_ok: $('jTexts').checked
+    p_vehicle: $('jCar').value, p_birthday: $('jBday').value || null, p_texts_ok: $('jTexts').checked, p_emails_ok: $('jEmails').checked
   });
   if (error) { $('jErr').textContent = Shop.friendly(error); $('jBtn').disabled = false; $('jBtn').textContent = 'Create my card'; return; }
   try { localStorage.setItem('cardToken', data.token); } catch (_) {}

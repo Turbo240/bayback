@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798412108">
+<link rel="stylesheet" href="app.css?v=1798413895">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -130,11 +130,14 @@ details.box .form{padding-bottom:16px}
         <div id="dInfo"></div>
         <div class="acts">
           <form class="act" id="earnForm">
-            <h3>Log a job</h3>
-            <label>Invoice total ($)<input id="eAmt" type="number" inputmode="decimal" min="0.01" step="0.01" required></label>
-            <label>Work done<input id="eNote" placeholder="Brakes, oil change…"></label>
+            <h3>Log a visit</h3>
+            <div class="small muted">What was done today?</div>
+            <div class="svc-chips" id="svcChips" role="radiogroup" aria-label="Service done"></div>
+            <label><span id="eAmtLbl">Invoice total ($)</span><input id="eAmt" type="number" inputmode="decimal" min="0.01" step="0.01"></label>
+            <label>Notes (optional)<input id="eNote" placeholder="Front pads, rotors…"></label>
             <label>Odometer (optional)<input id="eMiles" type="number" inputmode="numeric" min="0"></label>
             <button class="red" type="submit" id="eBtn">Add points</button>
+            <div class="small muted" id="eHint"></div>
           </form>
           <form class="act" id="svcForm">
             <h3>Next service</h3>
@@ -146,6 +149,8 @@ details.box .form{padding-bottom:16px}
         <div class="act" style="margin-top:14px">
           <h3>Reward</h3>
           <div id="rInfo" class="muted"></div>
+          <div id="stBox" hidden style="margin:4px 0 12px"><div id="stRow" style="color:var(--red);margin-bottom:6px"></div><div id="stInfo" class="muted"></div>
+            <button class="red" id="stampBtn" type="button" style="margin-top:8px" hidden>Use free oil change</button></div>
           <div class="row"><button class="red" id="redeemBtn" type="button">Redeem reward</button><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
         </div>
         <details class="box" id="editBox">
@@ -157,6 +162,7 @@ details.box .form{padding-bottom:16px}
             <label class="full">Vehicle<input id="xCar"></label>
             <label>Mileage<input id="xMiles" type="number" min="0"></label>
             <label class="check full"><input type="checkbox" id="xTexts"> OK to text reminders</label>
+            <label class="check full"><input type="checkbox" id="xEmails"> OK to email oil change reminders</label>
             <div class="full row"><button type="submit">Save changes</button></div>
           </form>
         </details>
@@ -218,6 +224,17 @@ details.box .form{padding-bottom:16px}
       <input id="pReview" type="url" inputmode="url" placeholder="https://g.page/r/…/review" autocapitalize="none" spellcheck="false">
       <span class="small muted" style="display:block;margin-top:4px">Customers see a "Leave us a review" button on their card, and you can text review requests. To get the link: open Google Maps, find your shop, tap <b>Reviews</b>, then <b>Share review form</b> (or in your Google Business Profile, <b>Ask for reviews</b>) and copy the link. <a id="findOnMaps" href="#" target="_blank" rel="noopener">Find my shop on Google Maps</a></span></label>
     <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
+  </form>
+  <form class="form panel" id="oilForm" style="max-width:760px;margin-top:20px">
+    <h3 class="full">Oil changes &amp; reminders</h3>
+    <label class="check full"><input type="checkbox" id="oStamp"> <span><b>Oil changes earn stamps</b> instead of points (like a punch card). Other services keep earning points.</span></label>
+    <label>Oil changes to earn the reward<input id="oGoal" type="number" min="2" max="20" step="1"></label>
+    <label>Stamp reward<input id="oReward" maxlength="80" placeholder="Free oil change"></label>
+    <label>Next oil change due after (months)<input id="oMonths" type="number" min="1" max="24" step="1"></label>
+    <p class="full small muted" style="margin:0">Logging an oil change sets the customer's next oil change date automatically.</p>
+    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Email customers automatically when their oil change is due</b> (about a week before, at 9 AM). Only customers who gave an email and didn't opt out. Each email has a "stop these emails" link.</span></label>
+    <label class="full">Offer in the reminder (optional)<input id="oOffer" maxlength="120" placeholder="$10 off if you book this week"></label>
+    <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn">Save</button><button class="alt" type="button" id="oTest">Email me a sample</button><span class="small muted" id="oMsg"></span></div>
   </form>
   <div class="panel owner" id="designBox" hidden style="max-width:980px;margin-top:20px">
     <h3>Card design</h3>
@@ -282,9 +299,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798412108"></script>
-<script src="lib.js?v=1798412108"></script>
-<script src="extras.js?v=1798412108"></script>
-<script src="app.js?v=1798412108"></script>
+<script src="config.js?v=1798413895"></script>
+<script src="lib.js?v=1798413895"></script>
+<script src="extras.js?v=1798413895"></script>
+<script src="app.js?v=1798413895"></script>
 </body>
 </html>

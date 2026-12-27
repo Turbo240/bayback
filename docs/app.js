@@ -18,6 +18,24 @@ const cardUrl = c => new URL('card.html?t=' + c.card_token, location.href).href;
 const shopPhone = () => S && S.phone ? ' or call ' + S.phone : '';
 const textDue = c => `Hi ${first(c)}, it's ${S.name}. Your ${c.vehicle || 'vehicle'} is due${c.next_service_note ? ' for ' + c.next_service_note.replace(/^./, m => m.toLowerCase()) : ' for service'}${c.next_service_date ? ' on ' + fmtD(c.next_service_date) : ''}. You have ${c.points} reward points. Reply to book${shopPhone()}.`;
 const textBack = c => `Hi ${first(c)}, it's ${S.name}. We haven't seen your ${c.vehicle || 'car'} in a while. You have ${c.points} reward points waiting. Reply to book${shopPhone()}.`;
+const SERVICES = ['Oil change','Brakes','Tires','Inspection','Alignment','Battery','Diagnostics','A/C','Engine','Transmission','Other'];
+const stampOn = () => !!(S && S.stamp_on);
+const isOilStamp = () => stampOn() && svcPicked() === 'Oil change';
+const svcPicked = () => (document.querySelector('#svcChips input:checked') || {}).value || '';
+const addMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + Number(n || 3)); return d; };
+function renderChips() {
+  $('svcChips').innerHTML = SERVICES.map(s => `<label class="${s === 'Oil change' ? 'oil' : ''}"><input type="radio" name="svc" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
+}
+function updateEarnForm() {
+  if (!$('svcChips').children.length) renderChips();
+  const svc = svcPicked(), oil = isOilStamp();
+  $('eAmtLbl').textContent = oil ? 'Invoice total ($, optional)' : 'Invoice total ($)';
+  $('eAmt').required = !oil && !!svc;
+  $('eBtn').textContent = !svc ? 'Pick a service' : oil ? 'Add oil change stamp' : 'Add points';
+  $('eBtn').disabled = !svc;
+  $('eHint').textContent = svc === 'Oil change' && S ? 'Next oil change will be set for ' + fmtD(localDate(addMonths(S.oil_months))) + '.' : '';
+}
+$('svcChips').addEventListener('change', updateEarnForm);
 const textReward = c => `Hi ${first(c)}, good news from ${S.name}: you've earned ${S.reward_text}! Mention it on your next visit. Your card: ${cardUrl(c)}`;
 const textLink = c => `Hi ${first(c)}, here's your ${S.name} rewards card. Save it to your home screen: ${cardUrl(c)}`;
 const textReview = c => `Hi ${first(c)}, thanks for choosing ${S.name}! If we took good care of your ${c.vehicle || 'car'}, would you leave us a quick Google review? It really helps a small shop: ${S.review_url}`;
@@ -180,6 +198,13 @@ async function renderDetail() {
   const ready = c.points >= S.reward_goal;
   $('rInfo').textContent = ready ? `Ready: ${S.reward_text}. Redeeming uses ${S.reward_goal} points.` : `${S.reward_goal - c.points} more points to earn ${S.reward_text}.`;
   $('redeemBtn').disabled = !ready;
+  $('stBox').hidden = !stampOn();
+  if (stampOn()) {
+    const st = c.stamps || 0, full = st >= S.stamp_goal;
+    $('stRow').innerHTML = Shop.stampsHTML(st, S.stamp_goal, 'big');
+    $('stInfo').textContent = full ? `${S.stamp_reward} ready (${st} stamps).` : `${st} of ${S.stamp_goal} oil changes · ${S.stamp_goal - st} more to ${S.stamp_reward.replace(/^./, m => m.toLowerCase())}.`;
+    $('stampBtn').hidden = !full; $('stampBtn').textContent = 'Use: ' + S.stamp_reward;
+  }
   const sl = $('sendLink');
   if (c.phone) { sl.href = Shop.smsLink(c.phone, textLink(c)); sl.hidden = false; } else sl.hidden = true;
   const ar = $('askReview');
@@ -191,14 +216,15 @@ async function renderDetail() {
     h = r.data || []; histCache.set(c.id, h);
     if (sel !== c.id) return;
   }
-  $('dHist').innerHTML = h.map(x => `<li><span>${esc(x.note || x.kind)}<br><span class="muted small">${fmtD(x.created_at)}${x.amount ? ' · ' + money(x.amount) : ''}</span></span>
-      <span class="${x.points >= 0 ? 'plus' : 'minus'}">${x.points > 0 ? '+' : ''}${x.points}</span></li>`).join('') || '<li class="muted">Nothing yet.</li>';
+  $('dHist').innerHTML = h.map(x => `<li><span>${esc(x.service && x.kind !== 'redeem' && x.note !== x.service ? x.service + ': ' + x.note : (x.note || x.kind))}<br><span class="muted small">${fmtD(x.created_at)}${x.amount ? ' · ' + money(x.amount) : ''}</span></span>
+      ${x.stamps ? `<span class="${x.stamps > 0 ? 'plus' : 'minus'}">${x.stamps > 0 ? '+1 stamp' : x.stamps + ' stamps'}</span>` : `<span class="${x.points >= 0 ? 'plus' : 'minus'}">${x.points > 0 ? '+' : ''}${x.points}</span>`}</li>`).join('') || '<li class="muted">Nothing yet.</li>';
 }
 function select(id) {
   sel = id; const c = C.get(id);
   if (c) {
     $('sDate').value = c.next_service_date || ''; $('sNote').value = c.next_service_note || '';
-    $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = '';
+    $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = ''; renderChips(); updateEarnForm();
+    $('xEmails').checked = c.emails_ok !== false;
     $('xName').value = c.name; $('xPhone').value = c.phone; $('xEmail').value = c.email; $('xCar')._setVehicle ? $('xCar')._setVehicle(c.vehicle) : ($('xCar').value = c.vehicle);
     $('xMiles').value = c.mileage ?? ''; $('xTexts').checked = c.texts_ok !== false;
     $('editBox').open = false; $('adjBox').open = false;
@@ -228,13 +254,16 @@ $('newForm').addEventListener('submit', async e => {
 });
 $('earnForm').addEventListener('submit', async e => {
   e.preventDefault(); const c = C.get(sel); if (!c) return;
-  const amt = Number($('eAmt').value); if (!(amt > 0)) return;
-  const before = c.points;
-  const n = await rpc('add_job', { p_customer: c.id, p_amount: amt, p_note: $('eNote').value, p_mileage: $('eMiles').value ? Number($('eMiles').value) : null }, $('eBtn'));
+  const svc = svcPicked(); if (!svc) return toast('Pick the service that was done');
+  const amt = $('eAmt').value ? Number($('eAmt').value) : null;
+  if (!isOilStamp() && !(amt > 0)) { $('eAmt').focus(); return toast('Enter the invoice total to add points'); }
+  const before = c.points, beforeSt = c.stamps || 0;
+  const n = await rpc('add_service', { p_customer: c.id, p_service: svc, p_amount: amt, p_note: $('eNote').value, p_mileage: $('eMiles').value ? Number($('eMiles').value) : null }, $('eBtn'));
   if (!n) return;
   recent.push({ customer_id: c.id, kind: 'earn', points: n.points - before, amount: amt, created_at: new Date().toISOString() });
-  upsert(n); $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = '';
-  toast(`+${n.points - before} points for ${first(n)}` + (n.points >= S.reward_goal && before < S.reward_goal ? ' · reward unlocked!' : ''));
+  upsert(n); $('eAmt').value = ''; $('eNote').value = ''; $('eMiles').value = ''; renderChips(); updateEarnForm();
+  if ((n.stamps || 0) > beforeSt) toast(`Oil change stamp ${Math.min(n.stamps, S.stamp_goal)} of ${S.stamp_goal} for ${first(n)}` + (n.stamps >= S.stamp_goal && beforeSt < S.stamp_goal ? ' · free oil change unlocked!' : ''));
+  else toast(`+${n.points - before} points for ${first(n)}` + (n.points >= S.reward_goal && before < S.reward_goal ? ' · reward unlocked!' : ''));
 });
 $('svcForm').addEventListener('click', e => {
   const p = e.target.dataset.plus; if (!p) return;
@@ -253,11 +282,16 @@ $('redeemBtn').addEventListener('click', async () => {
   const n = await rpc('redeem_reward', { p_customer: c.id }, $('redeemBtn'));
   if (n) { upsert(n); toast('Reward redeemed: ' + S.reward_text); }
 });
+$('stampBtn').addEventListener('click', async () => {
+  const c = C.get(sel); if (!c) return;
+  const n = await rpc('redeem_stamps', { p_customer: c.id }, $('stampBtn'));
+  if (n) { upsert(n); toast('Redeemed: ' + S.stamp_reward); }
+});
 $('editForm').addEventListener('submit', async e => {
   e.preventDefault(); const c = C.get(sel); if (!c) return;
   const btn = e.submitter; busy(btn, true);
   const { data, error } = await sb.from('customers').update({ name: $('xName').value.trim(), phone: $('xPhone').value.trim(), email: $('xEmail').value.trim(),
-    vehicle: $('xCar').value.trim(), mileage: $('xMiles').value ? Number($('xMiles').value) : null, texts_ok: $('xTexts').checked }).eq('id', c.id).select().single();
+    vehicle: $('xCar').value.trim(), mileage: $('xMiles').value ? Number($('xMiles').value) : null, texts_ok: $('xTexts').checked, emails_ok: $('xEmails').checked }).eq('id', c.id).select().single();
   busy(btn, false);
   if (error) return toast(/duplicate|unique/i.test(error.message) ? 'Another customer already has that phone number.' : friendly(error));
   upsert(data); $('editBox').open = false; toast('Saved');
@@ -326,7 +360,9 @@ function renderDash() {
   const li = (c, sub, btns) => `<li><span><b>${esc(c.name)}</b><br><span class="muted small">${sub}</span></span><span class="btns">${btns}<button class="alt" data-open="${esc(c.id)}">Open</button></span></li>`;
   $('risk').innerHTML = risk.map(c => li(c, `${daysSince(c)} days away · ${money(c.spent)} lifetime`, smsBtn(c, textBack(c)))).join('') || '<li class="muted">Nobody at risk right now.</li>';
   $('due').innerHTML = due.map(({ c, d }) => li(c, `<span class="chip"${d < 0 ? ' style="background:var(--red);color:#fff"' : ''}>${d < 0 ? -d + ' days overdue' : d === 0 ? 'today' : 'in ' + d + ' days'}</span> ${esc(c.next_service_note || 'Service')}`, smsBtn(c, textDue(c)))).join('') || '<li class="muted">No services due in the next 30 days.</li>';
-  $('ready').innerHTML = all.filter(c => c.points >= S.reward_goal).map(c => li(c, `${c.points} points`, smsBtn(c, textReward(c)))).join('') || '<li class="muted">No unclaimed rewards.</li>';
+  const readyPts = all.filter(c => c.points >= S.reward_goal).map(c => li(c, `${c.points} points`, smsBtn(c, textReward(c))));
+  const readySt = stampOn() ? all.filter(c => (c.stamps || 0) >= S.stamp_goal).map(c => li(c, `${esc(S.stamp_reward)} ready`, smsBtn(c, `Hi ${first(c)}, good news from ${S.name}: your next oil change is on us (${S.stamp_reward})! Your card: ${cardUrl(c)}`))) : [];
+  $('ready').innerHTML = readyPts.concat(readySt).join('') || '<li class="muted">No unclaimed rewards.</li>';
   const weekAgo = Date.now() - 7 * DAY, seen = new Set();
   const revs = recent.filter(a => a.kind === 'earn' && new Date(a.created_at).getTime() >= weekAgo).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
     .map(a => C.get(a.customer_id)).filter(c => c && !seen.has(c.id) && seen.add(c.id));
@@ -354,6 +390,12 @@ function applySettings() {
   $('pBtn').hidden = !isOwner;
   $('findOnMaps').href = Extras.mapsLink(S.name, S.address);
   $('copyJoin').onclick = async () => { try { await navigator.clipboard.writeText(joinUrl(S.slug)); toast('Link copied'); } catch (_) { toast(joinUrl(S.slug)); } };
+  if (document.activeElement?.closest?.('#oilForm') == null) {
+    $('oStamp').checked = !!S.stamp_on; $('oGoal').value = S.stamp_goal ?? 5; $('oReward').value = S.stamp_reward || 'Free oil change';
+    $('oMonths').value = S.oil_months ?? 3; $('oRemind').checked = !!S.reminders_on; $('oOffer').value = S.reminder_offer || '';
+  }
+  $('oilForm').querySelectorAll('input').forEach(i => i.disabled = !isOwner); $('oBtn').hidden = !isOwner; $('oTest').hidden = !isOwner;
+  updateEarnForm();
   $('progNote').textContent = isOwner ? 'How points work at your shop. Changes show on every card right away.' : 'Only the owner can change the program.';
 }
 $('progForm').addEventListener('submit', async e => {
@@ -367,6 +409,20 @@ $('progForm').addEventListener('submit', async e => {
   busy(btn, false);
   if (error) return toast(friendly(error));
   S = data; shop.name = data.name; applySettings(); renderDetail(); renderGetStarted(); toast('Program saved');
+});
+$('oilForm').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = $('oBtn'); busy(btn, true);
+  const { data, error } = await sb.from('shops').update({
+    stamp_on: $('oStamp').checked, stamp_goal: Math.round(Number($('oGoal').value) || 5), stamp_reward: $('oReward').value.trim() || 'Free oil change',
+    oil_months: Math.round(Number($('oMonths').value) || 3), reminders_on: $('oRemind').checked, reminder_offer: $('oOffer').value.trim()
+  }).eq('id', shop.id).select().single();
+  busy(btn, false);
+  if (error) return toast(friendly(error));
+  S = data; applySettings(); renderDetail(); toast(data.reminders_on ? 'Saved. Reminder emails are on.' : 'Saved');
+});
+$('oTest').addEventListener('click', async () => {
+  const to = await rpc('send_test_reminder', { p_shop: shop.id }, $('oTest'));
+  if (to) { $('oMsg').textContent = 'Sent to ' + to + '. Check spam too.'; toast('Sample sent to ' + to); }
 });
 async function loadTeam() {
   const { data } = await sb.from('members').select('*').eq('shop_id', shop.id).order('created_at');

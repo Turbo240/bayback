@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798412108">
+<link rel="stylesheet" href="app.css?v=1798413895">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -40,9 +40,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798412108"></script>
-<script src="lib.js?v=1798412108"></script>
-<script src="extras.js?v=1798412108"></script>
+<script src="config.js?v=1798413895"></script>
+<script src="lib.js?v=1798413895"></script>
+<script src="extras.js?v=1798413895"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -90,10 +90,11 @@ async function load() {
   setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
   $('cardBox').innerHTML = Shop.cardHTML({ shop: s.name, logo: s.logo_url, theme: s.card_theme, color: s.card_color,
-    name: c.name, code: c.code, points: pts, goal: s.goal, reward: s.reward, qr: Shop.qrSvg(c.code) });
+    name: c.name, code: c.code, points: pts, goal: s.goal, reward: s.reward, qr: Shop.qrSvg(c.code),
+    stamps: c.stamps, stampGoal: s.stamp_on ? s.stamp_goal : 0, stampReward: s.stamp_reward });
   const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
-  const hist = (c.history || []).map(h => `<li><span>${esc(h.note || h.kind)}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
-      <span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span></li>`).join('');
+  const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? h.service + ': ' + h.note : (h.note || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
+      ${h.stamps ? `<span class="${h.stamps > 0 ? 'plus' : 'minus'}">${h.stamps > 0 ? '+1 stamp' : h.stamps + ' stamps'}</span>` : `<span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span>`}</li>`).join('');
   $('info').innerHTML = `
     <div class="panel"><div class="muted small">Next service</div>
       <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : 'Not scheduled'}</div>
@@ -102,7 +103,10 @@ async function load() {
       ${s.address ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(Extras.mapsLink(s.name, s.address))}">Directions</a>` : ''}</div></div>
     ${Extras.safeHttps(s.review_url) ? `<div class="panel"><div class="muted small">Happy with your service?</div><p style="margin:4px 0 10px">A quick Google review helps ${esc(s.name)} a lot.</p><a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.review_url))}">Leave us a Google review</a></div>` : ''}
     <div class="panel"><div class="muted small">How it works</div>
-      <p><b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on repairs and service. <b>${esc(s.reward)}</b> every ${s.goal} points.</p></div>
+      <p>${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. <b>${esc(s.reward)}</b> every ${s.goal} points.</p></div>
+    ${c.has_email ? `<div class="panel" id="emailPanel"><div class="muted small">Reminder emails</div>
+      <p style="margin:4px 0 10px">${c.emails_ok ? `We'll email you when your next oil change is due.` : `You won't get reminder emails from ${esc(s.name)}.`}</p>
+      <button class="alt" type="button" id="emailToggle">${c.emails_ok ? 'Stop reminder emails' : 'Turn reminder emails back on'}</button></div>` : ''}
     ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>Save this card to your home screen</summary>
       ${isIOS ? '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
               : '<ol><li>Tap the <b>\u22EE</b> menu at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol>'}
@@ -110,10 +114,19 @@ async function load() {
       <button class="alt" type="button" id="copyLink">Copy my card link</button></details>`}
     <div class="panel"><div class="muted small">Your points history</div><ul class="hist">${hist || '<li class="muted">Nothing yet.</li>'}</ul></div>
     ${s.address ? `<p class="muted small" style="text-align:center">${esc(s.name)} · ${esc(s.address)}</p>` : ''}`;
+  const et = $('emailToggle');
+  if (et) et.onclick = async () => { et.disabled = true; const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: !c.emails_ok }); if (error) { et.disabled = false; return Shop.toast(Shop.friendly(error)); } Shop.toast(c.emails_ok ? 'Reminder emails stopped' : 'Reminder emails are back on'); load(); };
   const cp = $('copyLink');
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast('Link copied'); } catch (_) { Shop.toast(location.href); } };
 }
-load();
+(async () => {
+  if (qs.get('unsub') && token && sb) {
+    history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token));
+    const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: false });
+    Shop.toast(error ? Shop.friendly(error) : 'Done. You won\u2019t get reminder emails anymore.');
+  }
+  load();
+})();
 // Refresh points when the customer comes back to the card.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 }

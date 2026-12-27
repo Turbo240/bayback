@@ -21,7 +21,14 @@
     subscription_inactive: 'Your BayBack trial or subscription has ended. Subscribe to keep logging points. Customers can still see their cards.',
     shops_code_prefix_check: 'Card code letters must be 2 or 3 letters, like CT.',
     admin_only: 'Only the BayBack admin can do that.',
-    not_logged_in: 'Please sign in again.'
+    not_logged_in: 'Please sign in again.',
+    bad_service: 'Pick the service that was done.',
+    not_enough_stamps: 'Not enough oil change stamps yet.',
+    too_many_tests: 'That\u2019s a lot of test emails. Try again in an hour.',
+    email_not_set_up: 'Automatic emails aren\u2019t switched on for BayBack yet. Contact support.',
+    shops_stamp_goal_check: 'Oil changes for the reward must be between 2 and 20.',
+    shops_oil_months_check: 'Months between oil changes must be between 1 and 24.',
+    shops_reminder_offer_check: 'Keep the offer under 120 characters.'
   };
   function friendly(e) {
     const m = (e && (e.message || e.error_description || e.msg)) || String(e || 'Something went wrong');
@@ -69,7 +76,13 @@
   ];
   const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#d7262b';
   function lum(hex) { const n = parseInt(okColor(hex).slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
-  // d: { shop, logo, theme, color, name, code, points, goal, reward, qr(html) }
+  // Oil-change stamp row: filled dots for stamps, the last spot is the free one.
+  function stampsHTML(n, goal, cls = '') {
+    const g = Math.max(2, Number(goal) || 5), k = Math.min(g, Math.max(0, Number(n) || 0));
+    let h = ''; for (let i = 0; i < g; i++) h += `<i class="st${i < k ? ' on' : ''}" aria-hidden="true"></i>`;
+    return `<span class="stamps ${cls}" role="img" aria-label="${k} of ${g} oil change stamps">${h}<i class="st free" aria-hidden="true">FREE</i></span>`;
+  }
+  // d: { shop, logo, theme, color, name, code, points, goal, reward, qr(html), stamps, stampGoal, stampReward }
   function cardHTML(d) {
     const theme = THEMES.some(t => t[0] === d.theme) ? d.theme : 'classic', color = okColor(d.color);
     const light = theme === 'steel' || (theme !== 'carbon' && lum(color) > .45);
@@ -80,7 +93,9 @@
       <div class="mid"><div><div class="pnum">${pts}</div><div class="lc-sub">points</div></div><div class="qr">${d.qr || ''}</div></div>
       <div class="lc-foot"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(d.name)}</span><span>${esc(d.code)}</span></div>
         <div class="meter"><i style="width:${Math.min(100, pts / goal * 100)}%"></i></div>
-        <div class="lc-note">${left ? left + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div></div>
+        <div class="lc-note">${left ? left + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div>
+        ${d.stampGoal ? `<div class="lc-stamps"><span class="lc-note">Oil changes</span>${stampsHTML(d.stamps, d.stampGoal)}</div>
+        <div class="lc-note">${(Number(d.stamps) || 0) >= d.stampGoal ? esc(d.stampReward) + ' ready! Mention it at the counter.' : (d.stampGoal - (Number(d.stamps) || 0)) + ' more to ' + esc(d.stampReward).replace(/^./, m => m.toLowerCase())}</div>` : ''}</div>
       <div class="stripe"></div></div>`;
   }
   // Shrinks a picked image to at most 512px, as PNG (keeps transparency).
@@ -140,5 +155,5 @@
     }
     d.hidden = false;
   }
-  window.Shop = { cardHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
+  window.Shop = { cardHTML, stampsHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
 })();
