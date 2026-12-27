@@ -8,14 +8,14 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Cartech Card">
+<meta name="apple-mobile-web-app-title" content="Rewards Card" id="appTitle">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798406230">
+<link rel="stylesheet" href="app.css?v=1798406449">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -40,9 +40,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798406230"></script>
-<script src="lib.js?v=1798406230"></script>
-<script src="extras.js?v=1798406230"></script>
+<script src="config.js?v=1798406449"></script>
+<script src="lib.js?v=1798406449"></script>
+<script src="extras.js?v=1798406449"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -55,6 +55,20 @@ if (token && !qs.get('t')) history.replaceState(null, '', 'card.html?t=' + encod
 if (qs.get('new')) { $('welcome').hidden = false; history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token)); }
 
 const isIOS = Shop.isIOS;
+// The home-screen name is the shop's: "Cartech Card".
+function setAppName(shopName) {
+  const label = (shopName || 'Rewards') + ' Card';
+  document.getElementById('appTitle').setAttribute('content', label);   // iPhone
+  if (isIOS) return;
+  const abs = p => new URL(p, location.href).href;                         // Android: a manifest made for this shop
+  const m = { id: abs('card.html'), name: label, short_name: label.length <= 14 ? label : 'Rewards Card',
+    description: 'Your ' + (shopName || '') + ' rewards card.', start_url: abs('card.html'), scope: abs('./'), display: 'standalone',
+    background_color: '#d7262b', theme_color: '#d7262b',
+    icons: [{ src: abs('icon-192.png'), sizes: '192x192', type: 'image/png' }, { src: abs('icon-512.png'), sizes: '512x512', type: 'image/png' }] };
+  let l = document.querySelector('link[rel=manifest]');
+  if (!l) { l = document.createElement('link'); l.rel = 'manifest'; document.head.appendChild(l); }
+  try { l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })); } catch (_) { l.href = 'card.webmanifest'; }
+}
 if (!isIOS) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'card.webmanifest'; document.head.appendChild(l); }
 Shop.installBar(document.getElementById('installSlot'), { key: 'card', text: 'Put your rewards card on your home screen.', allowIOS: false });
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -73,6 +87,7 @@ async function load() {
   if (!c) { try { localStorage.removeItem('cardToken'); } catch (_) {} noCard('We couldn\u2019t find that card'); return; }
   const s = c.shop, pts = c.points, pct = Math.min(100, pts / s.goal * 100), left = Math.max(0, s.goal - pts);
   document.title = s.name + ' rewards card';
+  setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
   $('cardBox').innerHTML = `<div class="lcard" aria-label="Rewards card">
     <div><h3>${esc(s.name)}</h3><div style="opacity:.85;font-size:14px">Rewards member</div></div>

@@ -1,7 +1,7 @@
 {
   "id": "card",
-  "name": "My rewards card",
-  "short_name": "My Card",
+  "name": "Rewards Card",
+  "short_name": "Rewards Card",
   "description": "Your rewards card, points and next service.",
   "start_url": "card.html",
   "scope": "./",
