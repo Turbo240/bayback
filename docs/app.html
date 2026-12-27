@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798406449">
+<link rel="stylesheet" href="app.css?v=1798406818">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -219,6 +219,31 @@ details.box .form{padding-bottom:16px}
       <span class="small muted" style="display:block;margin-top:4px">Customers see a "Leave us a review" button on their card, and you can text review requests. To get the link: open Google Maps, find your shop, tap <b>Reviews</b>, then <b>Share review form</b> (or in your Google Business Profile, <b>Ask for reviews</b>) and copy the link. <a id="findOnMaps" href="#" target="_blank" rel="noopener">Find my shop on Google Maps</a></span></label>
     <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
   </form>
+  <div class="panel owner" id="designBox" hidden style="max-width:980px;margin-top:20px">
+    <h3>Card design</h3>
+    <p class="muted small">How your customers' cards, your sign-up page and your counter poster look.</p>
+    <div class="design-grid" style="margin-top:12px">
+      <div>
+        <label>Logo</label>
+        <div class="logo-row" style="margin-top:6px">
+          <div class="logo-box" id="logoBox">No logo</div>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" class="alt" id="logoPick">Upload logo</button>
+          <button type="button" class="alt" id="logoRemove" hidden>Remove</button>
+        </div>
+        <p class="small muted">A PNG with a see-through background looks best. Square or wide logos both work.</p>
+        <label style="margin-top:16px">Card style</label>
+        <div class="themes" id="themes" role="radiogroup" aria-label="Card style" style="margin-top:6px"></div>
+        <label style="margin-top:16px">Brand color</label>
+        <div class="swatches" id="swatches" style="margin-top:6px"></div>
+        <div class="row" style="margin-top:18px;align-items:center"><button type="button" class="red" id="designSave">Save design</button><span class="small muted" id="designMsg"></span></div>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:8px">Preview</div>
+        <div id="designPreview"></div>
+      </div>
+    </div>
+  </div>
   <div class="panel" style="max-width:760px;margin-top:20px">
     <h3>Get customers signed up</h3>
     <p class="muted small">Customers join from this link. Put it on the counter poster, your receipts, your website and your Google profile.</p>
@@ -257,9 +282,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798406449"></script>
-<script src="lib.js?v=1798406449"></script>
-<script src="extras.js?v=1798406449"></script>
-<script src="app.js?v=1798406449"></script>
+<script src="config.js?v=1798406818"></script>
+<script src="lib.js?v=1798406818"></script>
+<script src="extras.js?v=1798406818"></script>
+<script src="app.js?v=1798406818"></script>
 </body>
 </html>

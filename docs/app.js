@@ -143,7 +143,7 @@ async function loadAll() {
   C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
   S = st.data || S; recent = ac.data || [];
   histCache.clear();
-  applySettings(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
+  applySettings(); loadDesign(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
   if (isOwner) loadTeam();
 }
 function upsert(c) { C.set(c.id, c); histCache.delete(c.id); renderList(); renderDetail(); renderGetStarted(); }
@@ -387,6 +387,60 @@ $('team').addEventListener('click', async e => {
   if (error) toast(friendly(error)); else { toast('Removed from team'); loadTeam(); }
 });
 
+
+
+/* ---------- card design (owners) ---------- */
+const SWATCHES = ['#d7262b', '#b3121f', '#e8590c', '#f2b705', '#1f7a3a', '#0b6e99', '#1d4f91', '#3b2d83', '#16181d', '#4b5563'];
+let D = null, designDirty = false;
+function loadDesign(force) {
+  if (!S || (designDirty && !force)) return;
+  D = { theme: S.card_theme || 'classic', color: S.card_color || '#d7262b', logo: S.logo_url || '', blob: null, preview: '' };
+  designDirty = false; renderDesign();
+}
+function renderDesign() {
+  if (!D || !S) return;
+  const logo = D.preview || D.logo;
+  $('logoBox').innerHTML = logo ? `<img src="${esc(logo)}" alt="Logo">` : 'No logo';
+  $('logoRemove').hidden = !logo; $('logoPick').textContent = logo ? 'Change logo' : 'Upload logo';
+  $('themes').innerHTML = Shop.THEMES.map(([id, name, sub]) => `<label><input type="radio" name="cardTheme" value="${id}"${id === D.theme ? ' checked' : ''}>
+    <span class="sw lcard t-${id}${id === 'steel' || (id !== 'carbon' && lumLight(D.color)) ? ' lc-light' : ''}" style="--c:${esc(D.color)};min-height:0;padding:0;box-shadow:none;border-radius:9px;max-width:none"><span class="stripe"></span></span>${esc(name)}<br><span class="small muted" style="font-weight:400">${esc(sub)}</span></label>`).join('');
+  const custom = !SWATCHES.includes(D.color.toLowerCase());
+  $('swatches').innerHTML = SWATCHES.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c === D.color.toLowerCase()}"></button>`).join('')
+    + `<input type="color" id="colorCustom" value="${esc(D.color)}" aria-label="Pick any color"${custom ? ' style="box-shadow:0 0 0 3px var(--ink)"' : ''}>`;
+  $('designPreview').innerHTML = Shop.cardHTML({ shop: S.name, logo, theme: D.theme, color: D.color, name: 'Sample Customer', code: (S.code_prefix || 'BB') + '-12345',
+    points: Math.round(S.reward_goal * .64), goal: S.reward_goal, reward: S.reward_text, qr: Shop.qrSvg('PREVIEW') });
+  $('designSave').disabled = !designDirty;
+}
+const lumLight = hex => { const n = parseInt(Shop.okColor(hex).slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) > .45; };
+function designChange(p) { Object.assign(D, p); designDirty = true; $('designMsg').textContent = 'Not saved yet'; renderDesign(); }
+$('themes').addEventListener('change', e => { if (e.target.name === 'cardTheme') designChange({ theme: e.target.value }); });
+$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) designChange({ color: b.dataset.c }); });
+$('swatches').addEventListener('input', e => { if (e.target.id === 'colorCustom') { D.color = e.target.value; designDirty = true; $('designMsg').textContent = 'Not saved yet'; $('designPreview').innerHTML = ''; renderDesign(); } });
+$('logoPick').addEventListener('click', () => $('logoFile').click());
+$('logoFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const blob = await Shop.shrinkImage(f);
+    if (D.preview) URL.revokeObjectURL(D.preview);
+    designChange({ blob, preview: URL.createObjectURL(blob) });
+  } catch (err) { toast(err.message); }
+});
+$('logoRemove').addEventListener('click', () => { if (D.preview) URL.revokeObjectURL(D.preview); designChange({ blob: null, preview: '', logo: '' }); });
+$('designSave').addEventListener('click', async () => {
+  const btn = $('designSave'); busy(btn, true);
+  let logo = D.logo;
+  if (D.blob) {
+    const path = `${S.id}/logo-${Date.now()}.png`;
+    const up = await sb.storage.from('logos').upload(path, D.blob, { contentType: 'image/png', cacheControl: '31536000' });
+    if (up.error) { busy(btn, false); return toast('Logo upload failed: ' + friendly(up.error)); }
+    logo = sb.storage.from('logos').getPublicUrl(path).data.publicUrl;
+  }
+  const { data, error } = await sb.from('shops').update({ card_theme: D.theme, card_color: Shop.okColor(D.color), logo_url: logo }).eq('id', shop.id).select().single();
+  busy(btn, false);
+  if (error) return toast(friendly(error));
+  S = data; if (D.preview) URL.revokeObjectURL(D.preview);
+  designDirty = false; loadDesign(true); $('designMsg').textContent = 'Saved. Customer cards update right away.'; toast('Card design saved');
+});
 
 /* ---------- getting started (owners) ---------- */
 function renderGetStarted() {

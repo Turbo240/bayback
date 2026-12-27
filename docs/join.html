@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798406449">
+<link rel="stylesheet" href="app.css?v=1798406818">
 <style>
 .hero{padding:34px 0 26px}
 .hero p{font-size:18px;opacity:.95;margin-top:10px}
@@ -53,9 +53,9 @@
   <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798406449"></script>
-<script src="lib.js?v=1798406449"></script>
-<script src="extras.js?v=1798406449"></script>
+<script src="config.js?v=1798406818"></script>
+<script src="lib.js?v=1798406818"></script>
+<script src="extras.js?v=1798406818"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb } = Shop;
@@ -70,6 +70,8 @@ else sb.rpc('get_shop', { p_slug: slug }).then(({ data, error }) => {
   try { localStorage.setItem('lastShop', data.slug); } catch (_) {}
   document.title = 'Join ' + data.name + ' rewards';
   $('shop').textContent = data.name + ' Rewards';
+  const col = Shop.okColor(data.card_color); document.querySelector('header.band').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
+  if (/^https:\/\//.test(data.logo_url || '')) { const im = document.createElement('img'); im.src = data.logo_url; im.alt = ''; im.className = 'lc-logo'; im.style.cssText = 'width:64px;height:64px;margin-bottom:12px;display:block'; document.querySelector('.hero').prepend(im); }
   $('shopInline').textContent = data.name;
   if (data.address) { const a = document.createElement('p'); a.className = 'small'; a.style.marginTop = '10px'; a.innerHTML = Shop.esc(data.address) + ' · <a style="color:#fff;font-weight:600" target="_blank" rel="noopener">Directions</a>'; a.querySelector('a').href = Extras.mapsLink(data.name, data.address); document.querySelector('.hero').appendChild(a); }
   $('pBonus').textContent = data.bonus;

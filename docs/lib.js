@@ -60,6 +60,45 @@
   const slugify = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   const cfgGet = k => cfg[k] || '';
 
+
+  // ---------- Card design (shared by the customer card, the Program preview and the poster) ----------
+  const THEMES = [
+    ['classic', 'Classic', 'Checkered stripe'], ['racing', 'Racing stripes', 'Twin stripes'],
+    ['carbon', 'Carbon fiber', 'Dark weave'], ['checkered', 'Checkered flag', 'Finish line'],
+    ['tread', 'Tire tread', 'Tread band'], ['blueprint', 'Blueprint', 'Shop drawing'], ['steel', 'Brushed steel', 'Metal finish']
+  ];
+  const okColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#d7262b';
+  function lum(hex) { const n = parseInt(okColor(hex).slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); }
+  // d: { shop, logo, theme, color, name, code, points, goal, reward, qr(html) }
+  function cardHTML(d) {
+    const theme = THEMES.some(t => t[0] === d.theme) ? d.theme : 'classic', color = okColor(d.color);
+    const light = theme === 'steel' || (theme !== 'carbon' && lum(color) > .45);
+    const pts = Math.max(0, Number(d.points) || 0), goal = Math.max(1, Number(d.goal) || 500), left = Math.max(0, goal - pts);
+    const logo = /^https:\/\/|^blob:|^data:image\//.test(d.logo || '') ? `<img class="lc-logo" src="${esc(d.logo)}" alt="">` : '';
+    return `<div class="lcard t-${theme}${light ? ' lc-light' : ''}" style="--c:${color}" aria-label="Rewards card">
+      <div class="lc-top">${logo}<div><h3>${esc(d.shop)}</h3><div class="lc-sub">Rewards member</div></div></div>
+      <div class="mid"><div><div class="pnum">${pts}</div><div class="lc-sub">points</div></div><div class="qr">${d.qr || ''}</div></div>
+      <div class="lc-foot"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(d.name)}</span><span>${esc(d.code)}</span></div>
+        <div class="meter"><i style="width:${Math.min(100, pts / goal * 100)}%"></i></div>
+        <div class="lc-note">${left ? left + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div></div>
+      <div class="stripe"></div></div>`;
+  }
+  // Shrinks a picked image to at most 512px, as PNG (keeps transparency).
+  function shrinkImage(file, max = 512) {
+    return new Promise((res, rej) => {
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return rej(new Error('Please pick a PNG, JPG or WebP image.'));
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+        cv.toBlob(b => b ? res(b) : rej(new Error('Could not read that image.')), 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image.')); };
+      img.src = url;
+    });
+  }
+
   // ---------- Install as an app ----------
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -101,5 +140,5 @@
     }
     d.hidden = false;
   }
-  window.Shop = { installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
+  window.Shop = { cardHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
 })();

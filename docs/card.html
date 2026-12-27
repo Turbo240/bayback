@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798406449">
+<link rel="stylesheet" href="app.css?v=1798406818">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -40,9 +40,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798406449"></script>
-<script src="lib.js?v=1798406449"></script>
-<script src="extras.js?v=1798406449"></script>
+<script src="config.js?v=1798406818"></script>
+<script src="lib.js?v=1798406818"></script>
+<script src="extras.js?v=1798406818"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -89,13 +89,9 @@ async function load() {
   document.title = s.name + ' rewards card';
   setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
-  $('cardBox').innerHTML = `<div class="lcard" aria-label="Rewards card">
-    <div><h3>${esc(s.name)}</h3><div style="opacity:.85;font-size:14px">Rewards member</div></div>
-    <div class="mid"><div><div class="pnum">${pts}</div><div style="opacity:.9">points</div></div><div class="qr">${Shop.qrSvg(c.code)}</div></div>
-    <div><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(c.name)}</span><span>${esc(c.code)}</span></div>
-      <div class="meter"><i style="width:${pct}%"></i></div>
-      <div style="font-size:13px;opacity:.95;padding-bottom:8px">${left ? left + ' points to ' + esc(s.reward) : 'Reward ready: ' + esc(s.reward) + '. Mention it at the counter!'}</div></div>
-    <div class="stripe"></div></div>`;
+  $('cardBox').innerHTML = Shop.cardHTML({ shop: s.name, logo: s.logo_url, theme: s.card_theme, color: s.card_color,
+    name: c.name, code: c.code, points: pts, goal: s.goal, reward: s.reward, qr: Shop.qrSvg(c.code) });
+  const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
   const hist = (c.history || []).map(h => `<li><span>${esc(h.note || h.kind)}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
       <span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span></li>`).join('');
   $('info').innerHTML = `
