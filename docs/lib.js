@@ -27,7 +27,7 @@
     const m = (e && (e.message || e.error_description || e.msg)) || String(e || 'Something went wrong');
     for (const k in ERR) if (m.includes(k)) return ERR[k];
     if (/Invalid login/i.test(m)) return 'Wrong email or password.';
-    if (/Email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox for the link.';
+    if (/Email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox (and spam folder) for the link.';
     if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
     if (/Password should be/i.test(m)) return 'Use a password of at least 8 characters.';
     if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Check your internet and try again.';

@@ -101,7 +101,7 @@ $('loginForm').addEventListener('submit', async e => {
     busy($('lBtn'), false);
     if (error) return $('lErr').textContent = friendly(error);
     $('lPass').value = '';
-    if (!data.session) { location.hash = 'signin'; $('lErr').textContent = ''; toast('Check your email and tap the link to confirm, then sign in here.'); $('authSub').textContent = 'We sent a confirmation link to ' + email + '. Tap it, then sign in.'; }
+    if (!data.session) { location.hash = 'signin'; $('lErr').textContent = ''; toast('Check your email (and your spam folder) and tap the link to confirm.'); $('authSub').textContent = 'We sent a confirmation link to ' + email + '. Tap it, then sign in. Don\'t see it? Check your spam or junk folder and mark it "Not spam".'; }
     return;
   }
   busy($('lBtn'), true, 'Signing in…');
