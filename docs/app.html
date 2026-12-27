@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798379466">
+<link rel="stylesheet" href="app.css?v=1798405348">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -101,6 +101,7 @@ details.box .form{padding-bottom:16px}
 <div id="trial" class="notice" hidden style="margin-top:0"></div>
 
 <section id="v-desk" class="view">
+  <div id="getStarted" class="panel gs" hidden></div>
   <div class="desk">
     <div>
       <h2>Find a customer</h2>
@@ -224,8 +225,13 @@ details.box .form{padding-bottom:16px}
     <div class="row" style="align-items:center;margin-top:10px">
       <code id="joinLink" style="flex:1 1 260px;padding:10px 12px"></code>
       <button class="alt" type="button" id="copyJoin">Copy link</button>
-      <a class="btn red" id="posterLink" href="poster.html" target="_blank" rel="noopener">Print counter poster</a>
+      <a class="btn red" id="posterLink" href="poster.html" target="_blank" rel="noopener" onclick="try{localStorage.setItem('bbPoster:'+(window.__bbShop||''),'1')}catch(_){}">Print counter poster</a>
     </div>
+  </div>
+  <div class="panel" style="max-width:760px;margin-top:20px">
+    <h3>Questions or ideas?</h3>
+    <p class="muted small">BayBack is brand new and your feedback shapes what we build next.</p>
+    <a class="btn alt" id="feedbackLink" href="#">Send feedback</a> <span class="small muted" id="feedbackEmail"></span>
   </div>
   <div class="panel owner" style="max-width:760px;margin-top:20px" hidden id="teamBox">
     <h3>Team</h3>
@@ -251,9 +257,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798379466"></script>
-<script src="lib.js?v=1798379466"></script>
-<script src="extras.js?v=1798382640"></script>
-<script src="app.js?v=1798382640"></script>
+<script src="config.js?v=1798405348"></script>
+<script src="lib.js?v=1798405348"></script>
+<script src="extras.js?v=1798405348"></script>
+<script src="app.js?v=1798405348"></script>
 </body>
 </html>

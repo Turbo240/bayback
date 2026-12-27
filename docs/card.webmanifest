@@ -1,0 +1,15 @@
+{
+  "id": "card",
+  "name": "My rewards card",
+  "short_name": "My Card",
+  "description": "Your rewards card, points and next service.",
+  "start_url": "card.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d7262b",
+  "theme_color": "#d7262b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

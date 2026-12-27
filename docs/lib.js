@@ -59,5 +59,47 @@
 
   const slugify = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   const cfgGet = k => cfg[k] || '';
-  window.Shop = { slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
+
+  // ---------- Install as an app ----------
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.dispatchEvent(new Event('bb:installable')); });
+  addEventListener('appinstalled', () => { deferred = null; document.querySelectorAll('.install-bar').forEach(b => b.hidden = true); toast('Installed! Look for the icon on your home screen.'); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  // opts: { text, key, iosOnly(false), allowIOS(true) }
+  function installBar(container, opts = {}) {
+    if (!container || isStandalone()) return;
+    const key = 'bbInstallHide:' + (opts.key || 'app');
+    try { if (Date.now() - Number(localStorage.getItem(key) || 0) < 7 * 864e5) return; } catch (_) {}
+    const bar = document.createElement('div');
+    bar.className = 'install-bar'; bar.hidden = true;
+    bar.innerHTML = `<img src="icon-192.png" alt="" width="40" height="40"><span>${esc(opts.text || 'Install this app for one-tap access.')}</span><button type="button" class="red" data-go>Install</button><button type="button" class="x" data-x aria-label="Not now">\u00d7</button>`;
+    container.prepend(bar);
+    const show = () => { bar.hidden = false; };
+    if (deferred) show();
+    document.addEventListener('bb:installable', show);
+    if (isIOS && opts.allowIOS !== false) show();
+    bar.querySelector('[data-x]').onclick = () => { bar.hidden = true; try { localStorage.setItem(key, String(Date.now())); } catch (_) {} };
+    bar.querySelector('[data-go]').onclick = async () => {
+      if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => ({})); deferred = null; if (r.outcome === 'accepted') bar.hidden = true; return; }
+      iosHelp();
+    };
+  }
+  function iosHelp() {
+    let d = document.getElementById('iosHelp');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'iosHelp'; d.className = 'sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = `<div class="sheet-box"><h3>Add to your home screen</h3>
+        <ol><li>Tap the <b>Share</b> button <span class="shr" aria-hidden="true">\u2191</span> at the bottom of Safari.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
+        <p class="small muted">Using Chrome on iPhone? Tap the share icon at the top right, then <b>Add to Home Screen</b>.</p>
+        <button type="button" class="red" style="width:100%">Got it</button></div>`;
+      document.body.appendChild(d);
+      d.querySelector('button').onclick = () => d.hidden = true;
+      d.onclick = e => { if (e.target === d) d.hidden = true; };
+    }
+    d.hidden = false;
+  }
+  window.Shop = { installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
 })();

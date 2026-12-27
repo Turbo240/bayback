@@ -143,10 +143,10 @@ async function loadAll() {
   C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
   S = st.data || S; recent = ac.data || [];
   histCache.clear();
-  applySettings(); renderList(); renderDetail(); if (location.hash === '#dashboard') renderDash();
+  applySettings(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
   if (isOwner) loadTeam();
 }
-function upsert(c) { C.set(c.id, c); histCache.delete(c.id); renderList(); renderDetail(); }
+function upsert(c) { C.set(c.id, c); histCache.delete(c.id); renderList(); renderDetail(); renderGetStarted(); }
 async function rpc(name, args, btn) {
   busy(btn, true);
   const { data, error } = await sb.rpc(name, args);
@@ -343,7 +343,11 @@ function applySettings() {
   if (!S) return;
   $('shopName').textContent = S.name;
   document.title = S.name + ' · BayBack';
+  window.__bbShop = S.id;
   $('joinLink').textContent = joinUrl(S.slug);
+  const fe = Shop.cfgGet('SUPPORT_EMAIL');
+  $('feedbackLink').href = 'mailto:' + fe + '?subject=' + encodeURIComponent('BayBack feedback from ' + S.name);
+  $('feedbackEmail').textContent = fe;
   $('posterLink').href = 'poster.html?s=' + encodeURIComponent(S.slug);
   const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address' };
   for (const id in map) { if (document.activeElement !== $(id)) $(id).value = S[map[id]] ?? ''; $(id).disabled = !isOwner; }
@@ -362,7 +366,7 @@ $('progForm').addEventListener('submit', async e => {
   }).eq('id', shop.id).select().single();
   busy(btn, false);
   if (error) return toast(friendly(error));
-  S = data; shop.name = data.name; applySettings(); renderDetail(); toast('Program saved');
+  S = data; shop.name = data.name; applySettings(); renderDetail(); renderGetStarted(); toast('Program saved');
 });
 async function loadTeam() {
   const { data } = await sb.from('members').select('*').eq('shop_id', shop.id).order('created_at');
@@ -383,7 +387,34 @@ $('team').addEventListener('click', async e => {
   if (error) toast(friendly(error)); else { toast('Removed from team'); loadTeam(); }
 });
 
+
+/* ---------- getting started (owners) ---------- */
+function renderGetStarted() {
+  const box = $('getStarted');
+  if (!S || !isOwner) { box.hidden = true; return; }
+  let hide = false, poster = false;
+  try { hide = localStorage.getItem('bbGsHide:' + S.id) === '1'; poster = localStorage.getItem('bbPoster:' + S.id) === '1'; } catch (_) {}
+  const steps = [
+    ['Set your rewards', 'Points per dollar, the reward and the sign-up bonus.', S.reward_text !== '$25 off your next service' || Number(S.points_per_dollar) !== 1 || S.reward_goal !== 500 || !!S.address, '#program', 'Program'],
+    ['Add your shop address', 'Shows on cards with a Directions link.', !!S.address, '#program', 'Add'],
+    ['Add your Google review link', 'Lets you ask for reviews in one tap.', !!S.review_url, '#program', 'Add'],
+    ['Print your counter poster', 'Customers scan it to join.', poster, 'poster.html?s=' + encodeURIComponent(S.slug), 'Print'],
+    ['Sign up your first customer', 'Use "Add a new customer" below, or scan the poster yourself.', C.size > 0, '', '']
+  ];
+  const done = steps.filter(s => s[2]).length;
+  if (hide || done === steps.length) { box.hidden = true; return; }
+  box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h3>Get ${esc(S.name)} ready</h3><button type="button" class="alt" id="gsHide" style="min-height:36px;padding:0 12px;font-size:14px">Hide</button></div>
+    <p class="muted small">${done} of ${steps.length} done. About 10 minutes in total.</p>
+    <div class="bar"><i style="width:${done / steps.length * 100}%"></i></div>
+    <ol>${steps.map(([t, d, ok, href, label]) => `<li class="${ok ? 'done' : ''}"><span class="tick">${ok ? '\u2713' : ''}</span><b>${esc(t)}<br><span class="small muted" style="font-weight:400;text-decoration:none">${esc(d)}</span></b>${!ok && href ? `<a class="btn alt" href="${esc(href)}"${href.startsWith('poster') ? ' target="_blank" rel="noopener" data-poster' : ''}>${esc(label)}</a>` : ''}</li>`).join('')}</ol>`;
+  box.hidden = false;
+  $('gsHide').onclick = () => { try { localStorage.setItem('bbGsHide:' + S.id, '1'); } catch (_) {} box.hidden = true; };
+  const pl = box.querySelector('[data-poster]');
+  if (pl) pl.addEventListener('click', () => { try { localStorage.setItem('bbPoster:' + S.id, '1'); } catch (_) {} setTimeout(renderGetStarted, 500); });
+}
+
 /* ---------- boot ---------- */
+Shop.installBar(document.querySelector('main'), { key: 'app', text: 'Install BayBack on this device so the counter app opens in one tap.' });
 if (window.Extras) { Extras.enhanceVehicle($('nCar'), { vin: true }); Extras.enhanceVehicle($('xCar'), { vin: true }); Extras.enhanceAddress($('pAddr')); }
 if (!sb) { Shop.setupNotice($('setup')); route(); $('lBtn').disabled = true; }
 else {

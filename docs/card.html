@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<!-- No manifest on purpose: "Add to Home Screen" then keeps this card's private link. -->
+<!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798379466">
+<link rel="stylesheet" href="app.css?v=1798405348">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -33,15 +33,16 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 <main class="narrow" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">
   <div id="setup"></div>
   <div class="cardwrap" id="cardBox"><div class="lcard" style="opacity:.6"><div><h3>Loading your card…</h3></div><div></div><div></div><div class="stripe"></div></div></div>
+  <div id="installSlot" style="margin-top:18px"></div>
   <div id="welcome" class="welcome" hidden>You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
   <div class="info" id="info"></div>
   <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798379466"></script>
-<script src="lib.js?v=1798382640"></script>
-<script src="extras.js?v=1798382640"></script>
+<script src="config.js?v=1798405348"></script>
+<script src="lib.js?v=1798405348"></script>
+<script src="extras.js?v=1798405348"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -53,7 +54,9 @@ try { if (token) localStorage.setItem('cardToken', token); else token = localSto
 if (token && !qs.get('t')) history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token));
 if (qs.get('new')) { $('welcome').hidden = false; history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token)); }
 
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOS = Shop.isIOS;
+if (!isIOS) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'card.webmanifest'; document.head.appendChild(l); }
+Shop.installBar(document.getElementById('installSlot'), { key: 'card', text: 'Put your rewards card on your home screen.', allowIOS: false });
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
 function noCard(msg) {
