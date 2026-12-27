@@ -24,6 +24,59 @@
     return p;
   }
 
+  // A tap-friendly dropdown with type-to-filter. Works the same on iPhone, Android and computers.
+  // getOptions() returns an array (or a promise of one). Fires 'change' on the input when an option is picked.
+  function combo(input, getOptions, opts = {}) {
+    const box = document.createElement('div'); box.className = 'combo';
+    input.parentNode.insertBefore(box, input); box.appendChild(input);
+    const arrow = document.createElement('button');
+    arrow.type = 'button'; arrow.className = 'combo-arrow'; arrow.tabIndex = -1; arrow.setAttribute('aria-label', 'Show ' + (opts.label || 'options')); arrow.innerHTML = '\u25BE';
+    box.appendChild(arrow);
+    const list = document.createElement('div'); list.className = 'addr-list combo-list'; list.hidden = true; list.setAttribute('role', 'listbox');
+    box.appendChild(list);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('autocomplete', 'off');
+    let all = [], shown = [], active = -1, open = false, loading = false, showAll = false;
+    function render() {
+      if (!open) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+      const q = input.value.trim().toLowerCase();
+      const filt = showAll || !q ? all : [...all.filter(o => o.toLowerCase().startsWith(q)), ...all.filter(o => !o.toLowerCase().startsWith(q) && o.toLowerCase().includes(q))];
+      shown = filt.slice(0, 80);
+      list.innerHTML = loading ? '<div class="combo-msg">Loading\u2026</div>'
+        : shown.length ? shown.map((o, i) => `<button type="button" role="option" data-i="${i}"${i === active ? ' aria-selected="true"' : ''}>${esc(o)}</button>`).join('')
+        : `<div class="combo-msg">${esc(all.length ? 'No match. You can type it in.' : (opts.empty ? opts.empty() : 'Type it in.'))}</div>`;
+      list.hidden = false; input.setAttribute('aria-expanded', 'true');
+      const a = list.querySelector('[aria-selected=true]'); if (a) a.scrollIntoView({ block: 'nearest' });
+    }
+    async function show(all_) {
+      if (input.disabled) return;
+      open = true; showAll = !!all_; active = -1;
+      const r = getOptions();
+      if (r && typeof r.then === 'function') { loading = true; render(); all = await r; loading = false; } else all = r || [];
+      if (open) render();
+    }
+    function close() { open = false; render(); }
+    function pick(i) {
+      const v = shown[i]; if (v == null) return;
+      input.value = v; close();
+      input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    input.addEventListener('focus', () => show(true));
+    input.addEventListener('click', () => { if (!open) show(true); });
+    input.addEventListener('input', e => { if (e.isTrusted) { showAll = false; if (!open) show(false); else { active = -1; render(); } } });
+    arrow.addEventListener('pointerdown', e => e.preventDefault());
+    arrow.addEventListener('click', () => { if (open) close(); else { show(true); if (!input.disabled) input.focus({ preventScroll: true }); } });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { if (!open) show(true); else { active = Math.min(shown.length - 1, active + 1); render(); } e.preventDefault(); }
+      else if (e.key === 'ArrowUp' && open) { active = Math.max(0, active - 1); render(); e.preventDefault(); }
+      else if (e.key === 'Enter' && open && active >= 0) { pick(active); e.preventDefault(); }
+      else if (e.key === 'Escape' || e.key === 'Tab') close();
+    });
+    list.addEventListener('pointerdown', e => e.preventDefault());
+    list.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) pick(Number(b.dataset.i)); });
+    document.addEventListener('pointerdown', e => { if (open && !box.contains(e.target)) close(); });
+    return { refresh: () => { if (open) show(showAll); }, close };
+  }
+
   // Turns a plain "Vehicle" text box into Year / Make / Model pickers (+ optional VIN lookup).
   // The original input stays the source of truth and keeps receiving "2017 Honda Civic".
   function enhanceVehicle(input, opts = {}) {
@@ -37,51 +90,63 @@
       ${opts.vin ? `<div class="veh-vin"><input id="${id}v" placeholder="VIN (optional, fills the rest)" maxlength="17" autocapitalize="characters" spellcheck="false" aria-label="VIN"><button type="button" class="alt" id="${id}vb">Look up</button></div>` : ''}
       <div class="veh-row">
         <select id="${id}y" aria-label="Year"><option value="">Year</option>${years.map(y => `<option>${y}</option>`).join('')}</select>
-        <input id="${id}m" list="${id}ml" placeholder="Make" aria-label="Make" autocomplete="off">
-        <input id="${id}d" list="${id}dl" placeholder="Model" aria-label="Model" autocomplete="off">
+        <input id="${id}m" placeholder="Make" aria-label="Make" autocapitalize="words" spellcheck="false">
+        <input id="${id}d" placeholder="Model" aria-label="Model" autocapitalize="words" spellcheck="false" disabled>
       </div>
-      <datalist id="${id}ml">${MAKES.map(m => `<option value="${esc(m)}">`).join('')}</datalist>
-      <datalist id="${id}dl"></datalist>
       <div class="veh-note small muted" id="${id}n" aria-live="polite"></div>`;
     input.type = 'hidden';
     input.after(wrap);
     const $ = s => wrap.querySelector('#' + id + s);
     const Y = $('y'), M = $('m'), D = $('d'), N = $('n');
+    const canon = v => MAKES.find(x => x.toLowerCase() === String(v).trim().toLowerCase());
+    let makeUsed = '';
 
     function compose() {
       const v = [Y.value, M.value.trim(), D.value.trim()].filter(Boolean).join(' ');
       if (input.value !== v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); }
     }
-    let lastKey = '';
-    async function loadModels() {
-      const make = M.value.trim(); if (make.length < 2) return;
-      const key = make + '|' + Y.value; if (key === lastKey) return; lastKey = key;
-      const prev = N.textContent; N.textContent = 'Loading models…';
-      const list = await models(make, Y.value);
-      if (lastKey !== key) return;
-      $('dl').innerHTML = list.map(m => `<option value="${esc(m)}">`).join('');
-      if (N.textContent === 'Loading models…') N.textContent = list.length ? (/\u2713$/.test(prev) ? prev : '') : (Y.value ? 'No models found for that year. Type it in.' : 'Type the model.');
+    function syncModel() {
+      const has = M.value.trim().length >= 2;
+      D.disabled = !has;
+      D.placeholder = has ? 'Model' : 'Pick a make first';
     }
-    Y.addEventListener('change', () => { compose(); loadModels(); });
-    M.addEventListener('change', () => { const hit = MAKES.find(x => x.toLowerCase() === M.value.trim().toLowerCase()); if (hit) M.value = hit; compose(); loadModels(); });
-    M.addEventListener('input', compose);
+    // Models for the chosen make (and year, if picked). Cached, so reopening is instant.
+    const modelOptions = () => {
+      const make = canon(M.value) || M.value.trim();
+      if (make.length < 2) return [];
+      return models(make, Y.value);
+    };
+    combo(M, () => MAKES, { label: 'makes' });
+    const dCombo = combo(D, modelOptions, { label: 'models', empty: () => Y.value ? 'No models found for this year. Type it in.' : 'Type the model.' });
+
+    function makeChanged() {
+      const hit = canon(M.value); if (hit && M.value !== hit) M.value = hit;
+      const now_ = M.value.trim().toLowerCase();
+      if (now_ !== makeUsed) { if (makeUsed) D.value = ''; makeUsed = now_; }
+      syncModel(); compose();
+      if (canon(M.value)) modelOptions(); // start loading early
+    }
+    Y.addEventListener('change', () => { compose(); modelOptions(); dCombo.refresh(); });
+    M.addEventListener('change', makeChanged);
+    M.addEventListener('input', () => { syncModel(); compose(); if (canon(M.value)) makeChanged(); });
+    M.addEventListener('blur', makeChanged);
     D.addEventListener('input', compose);
-    D.addEventListener('focus', loadModels);
+    D.addEventListener('change', compose);
 
     if (opts.vin) {
       const V = $('v'), B = $('vb');
       const lookup = async () => {
         const vin = V.value.trim().toUpperCase();
         if (vin.length !== 17) { N.textContent = 'A VIN is 17 characters.'; return; }
-        N.textContent = 'Looking up VIN…'; B.disabled = true;
+        N.textContent = 'Looking up VIN\u2026'; B.disabled = true;
         try {
           const d = await getJSON(`${VPIC}DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
           const r = (d.Results || [])[0] || {};
           if (!r.Make) { N.textContent = 'Couldn\u2019t read that VIN. Check it, or pick year, make and model.'; return; }
           if (r.ModelYear) Y.value = r.ModelYear;
-          M.value = titleCase(r.Make); D.value = r.Model || '';
-          lastKey = ''; compose(); loadModels();
-          N.textContent = [r.ModelYear, titleCase(r.Make), r.Model, r.Trim, r.DisplacementL ? (Number(r.DisplacementL).toFixed(1) + 'L') : ''].filter(Boolean).join(' ') + ' \u2713';
+          M.value = canon(r.Make) || titleCase(r.Make); makeUsed = M.value.toLowerCase(); D.value = r.Model || '';
+          syncModel(); compose(); modelOptions();
+          N.textContent = [r.ModelYear, M.value, r.Model, r.Trim, r.DisplacementL ? (Number(r.DisplacementL).toFixed(1) + 'L') : ''].filter(Boolean).join(' ') + ' \u2713';
           input.dataset.vin = vin;
           input.dispatchEvent(new CustomEvent('vin', { detail: vin, bubbles: true }));
         } catch (_) { N.textContent = 'VIN lookup is unavailable right now. Pick year, make and model instead.'; }
@@ -100,9 +165,11 @@
       const mk = MAKES.slice().sort((a, b) => b.length - a.length).find(x => rest.toLowerCase().startsWith(x.toLowerCase() + ' ') || rest.toLowerCase() === x.toLowerCase());
       if (mk) { M.value = mk; D.value = rest.slice(mk.length).trim(); }
       else { const parts = rest.split(/\s+/); M.value = parts.shift() || ''; D.value = parts.join(' '); }
-      lastKey = '';
+      makeUsed = M.value.trim().toLowerCase(); syncModel();
     }
     setFrom(input.value);
+    // form.reset() clears the boxes; keep the model box state in step.
+    const form = input.form; if (form) form.addEventListener('reset', () => setTimeout(() => { makeUsed = ''; syncModel(); N.textContent = ''; }, 0));
     input._setVehicle = v => { input.value = v || ''; setFrom(v); if ($('v')) $('v').value = ''; N.textContent = ''; };
     input._resetVehicle = () => input._setVehicle('');
   }
