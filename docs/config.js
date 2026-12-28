@@ -6,5 +6,5 @@ window.SHOP_CONFIG = {
   // Stripe Payment Links (Stripe > Payment Links). Leave '' until you have them.
   STRIPE_LINK_STARTER: '',
   STRIPE_LINK_PRO: '',
-  SUPPORT_EMAIL: 'ztzehaie@gmail.com'
+  SUPPORT_EMAIL: 'support@bayback.app'
 };
