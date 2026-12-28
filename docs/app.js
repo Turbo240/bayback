@@ -659,6 +659,7 @@ $('cIdeas').addEventListener('click', e => {
 });
 async function renderCamp() {
   if (!shop) return;
+  renderAuto();
   if (!isOwner) { $('campList').innerHTML = '<li class="muted">Only the shop owner can send campaigns.</li>'; return; }
   countCamp();
   const { data } = await sb.rpc('campaign_stats', { p_shop: shop.id });
@@ -686,5 +687,40 @@ $('campForm').addEventListener('submit', async e => {
   toast(`Sent to ${n.recipients} customers` + (n.recipients ? ` (${n.emailed_now} emails now, ${n.pushed} notifications)` : ''));
   ['cTitle', 'cBody', 'cCode', 'cExp'].forEach(id => $(id).value = '');
   renderCamp();
+});
+
+/* ---------- automatic offers ---------- */
+const AUTO_NAME = { away100: 'Not seen in 100 days', away180: 'Not seen in 180 days', away365: 'Not seen in a year', birthday: 'Birthday' };
+async function renderAuto() {
+  if (!shop || !isOwner) { $('autoForm').hidden = true; return; }
+  $('autoForm').hidden = false;
+  const { data, error } = await sb.rpc('auto_offers', { p_shop: shop.id });
+  if (error) { $('autoRows').innerHTML = `<p class="muted">${esc(friendly(error))}</p>`; return; }
+  $('autoRows').innerHTML = (data || []).map(a => `<div class="auto${a.on ? '' : ' off'}" data-kind="${esc(a.kind)}">
+    <label class="check"><input type="checkbox" class="aOn" ${a.on ? 'checked' : ''}> <b>${AUTO_NAME[a.kind] || esc(a.kind)}</b>${a.sent ? `<span class="muted small" style="margin-left:auto">${a.sent} sent · ${a.used} used</span>` : ''}</label>
+    <div class="form abody">
+      <label class="full">Headline<input class="aTitle" maxlength="80" required value="${esc(a.title)}"></label>
+      <label class="full">Details<textarea class="aBody" maxlength="400" rows="2">${esc(a.body)}</textarea></label>
+      <label>Coupon code<input class="aCode" maxlength="30" value="${esc(a.code)}" style="text-transform:uppercase"></label>
+      <label>Good for (days)<input class="aDays" type="number" min="1" max="365" required value="${esc(a.valid_days)}"></label>
+      <label class="check"><input type="checkbox" class="aEmail" ${a.by_email ? 'checked' : ''}> Email</label>
+      <label class="check"><input type="checkbox" class="aPush" ${a.by_push ? 'checked' : ''}> Phone notification</label>
+    </div></div>`).join('');
+}
+$('autoRows').addEventListener('change', e => { if (e.target.classList.contains('aOn')) e.target.closest('.auto').classList.toggle('off', !e.target.checked); });
+$('autoForm').addEventListener('submit', async e => {
+  e.preventDefault(); busy($('autoSave'), true);
+  let err = null;
+  for (const r of document.querySelectorAll('#autoRows .auto')) {
+    const v = cls => r.querySelector(cls);
+    const { error } = await sb.rpc('save_auto_offer', { p_shop: shop.id, p_kind: r.dataset.kind, p_on: v('.aOn').checked, p_title: v('.aTitle').value.trim(),
+      p_body: v('.aBody').value.trim(), p_code: v('.aCode').value.trim(), p_valid_days: +v('.aDays').value, p_email: v('.aEmail').checked, p_push: v('.aPush').checked });
+    if (error) { err = error; break; }
+  }
+  busy($('autoSave'), false);
+  if (err) return toast(friendly(err));
+  const on = [...document.querySelectorAll('#autoRows .aOn:checked')].length;
+  toast(on ? `Saved. ${on} automatic offer${on > 1 ? 's' : ''} on. They go out each morning.` : 'Saved. Automatic offers are off.');
+  renderAuto();
 });
 }

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798422692">
+<link rel="stylesheet" href="app.css?v=1798424659">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -212,7 +212,13 @@ details.box .form{padding-bottom:16px}
 
 <section id="v-campaigns" class="view">
   <h2>Campaigns</h2>
-  <p class="muted">Send a special or coupon to a group of customers. It goes by email and phone notification to customers who said yes, and it's saved on their card until it's used or expires.</p>
+  <p class="muted">Send a one-time special or coupon to a group of customers. It goes by email and phone notification to customers who said yes, and it's saved on their card until it's used or expires.</p>
+  <form class="panel" id="autoForm" style="margin:12px 0 18px">
+    <h3>Automatic offers</h3>
+    <p class="muted small">Turn one on and BayBack sends it by itself every morning: to customers who haven't been in for a while (once per absence, and a new visit starts the count again), and to customers on their birthday (once a year, if they gave a birthday). Each coupon is good for the number of days you set.</p>
+    <div id="autoRows"></div>
+    <button type="submit" class="red" id="autoSave">Save automatic offers</button>
+  </form>
   <div class="dash">
     <form class="form panel" id="campForm">
       <h3>1. Who gets it</h3>
@@ -346,9 +352,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798422692"></script>
-<script src="lib.js?v=1798422692"></script>
-<script src="extras.js?v=1798422692"></script>
-<script src="app.js?v=1798422692"></script>
+<script src="config.js?v=1798424659"></script>
+<script src="lib.js?v=1798424659"></script>
+<script src="extras.js?v=1798424659"></script>
+<script src="app.js?v=1798424659"></script>
 </body>
 </html>

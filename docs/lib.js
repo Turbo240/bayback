@@ -11,6 +11,8 @@
     not_enough_points: 'Not enough points for a reward yet.',
     staff_only: 'Your login isn\u2019t on the staff list yet. Ask the owner to add you.',
     owner_only: 'Only the owner can do that.',
+    bad_auto_kind: 'Something went wrong. Refresh and try again.',
+    campaigns_valid_days_check: 'Days must be between 1 and 365.',
     too_many_campaigns: 'That\u2019s 5 campaigns today. Try again tomorrow.',
     expired_date: 'Pick a \u201cgood through\u201d date that\u2019s today or later.',
     offer_used: 'That coupon was already used.',

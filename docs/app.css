@@ -199,3 +199,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .chipbtn{min-height:34px;padding:4px 12px;font-size:14px;border-radius:999px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);margin:4px 4px 0 0;width:auto}
 .offer{border:2px dashed var(--red);border-radius:14px;padding:14px;margin-top:10px}
 .offer .code{font-size:22px;font-weight:800;letter-spacing:2px}
+.auto{border-top:1px solid var(--line);padding:12px 0}
+.auto>.check{flex-wrap:wrap}
+.auto.off .abody{display:none}
+.auto .abody{margin-top:10px}
