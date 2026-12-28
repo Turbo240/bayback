@@ -576,7 +576,7 @@ create table if not exists public.bb_settings (key text primary key, value text 
 alter table public.bb_settings enable row level security;
 revoke all on public.bb_settings from anon, authenticated;
 insert into public.bb_settings values
-  ('site_url', 'https://turbo240.github.io/bayback/'),
+  ('site_url', 'https://bayback.app/'),
   ('sender_email', 'rewards@bayback.app'),
   ('sender_name_suffix', ' via BayBack')
 on conflict (key) do nothing;
