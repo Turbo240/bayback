@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798470930">
+<link rel="stylesheet" href="app.css?v=1798471556">
 <style>
 @page{size:letter;margin:0}
 :root{--c:#d7262b}
@@ -47,6 +47,7 @@ h2{font:800 19pt "Barlow Condensed";text-transform:uppercase;letter-spacing:.06e
 .pfoot b{color:#16181d}
 .pfoot .by{font-size:9.5pt;color:#8a929e;text-align:right;white-space:nowrap}
 .url{font-size:10.5pt;color:#5a6372;margin-top:.1in;overflow-wrap:anywhere}
+.tools .langsw{border-color:#c9cdd3}.tools .langsw button{color:#16181d}.tools .langsw button[aria-pressed=true]{background:#16181d;color:#fff}
 .tools{position:relative;z-index:2;padding:16px 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:8.5in;margin:0 auto}
 @media screen and (max-width:860px){.sheetwrap{width:100%;overflow:hidden}}
 @media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none;transform:none!important}.sheetwrap{height:auto!important}}
@@ -54,86 +55,95 @@ h2{font:800 19pt "Barlow Condensed";text-transform:uppercase;letter-spacing:.06e
 </head>
 <body>
 <div class="tools noprint">
-  <button class="red" type="button" onclick="print()">Print poster</button>
-  <span class="muted small">Letter size. Tape it at the counter, the door or the waiting area.</span>
+  <button class="red" type="button" onclick="print()" data-es="Imprimir cartel">Print poster</button>
+  <span id="langSw"></span>
+  <span class="muted small" data-es="Tamaño carta. Péguelo en el mostrador, la puerta o la sala de espera.">Letter size. Tape it at the counter, the door or the waiting area.</span>
 </div>
 <div class="sheetwrap" id="wrap">
 <div class="sheet" id="sheet">
   <div class="phead">
-    <div class="kick" id="kick">Free rewards program</div>
+    <div class="kick" id="kick" data-es="Programa de recompensas gratis">Free rewards program</div>
     <h1 id="shop">Rewards</h1>
-    <p id="tag">Earn points on every repair. Get rewarded for coming back.</p>
+    <p id="tag" data-es="Gane puntos en cada reparación. Lo premiamos por regresar.">Earn points on every repair. Get rewarded for coming back.</p>
   </div>
   <div class="stripe"></div>
   <div class="pmain">
     <div class="pqrbox">
       <div class="pqr" id="qr"></div>
-      <div class="scan">Scan to join<small>Use your phone camera. No app to download.</small></div>
-      <div class="bonus"><b id="bonus">50</b>points free when you join</div>
+      <div class="scan" data-es-html="Escanee para unirse<small>Use la cámara de su teléfono. No necesita descargar ninguna app.</small>">Scan to join<small>Use your phone camera. No app to download.</small></div>
+      <div class="bonus"><b id="bonus">50</b><span data-es="puntos gratis al unirse">points free when you join</span></div>
       <div class="url" id="url"></div>
     </div>
     <div>
-      <h2>How it works</h2>
+      <h2 data-es="Cómo funciona">How it works</h2>
       <p class="how" id="how"><b>1 point for every $1</b> you spend on repairs and service.</p>
       <div id="stampBox" hidden>
-        <h2>Oil change club</h2>
+        <h2 data-es="Club de cambio de aceite">Oil change club</h2>
         <div class="stamps" id="stamps"></div>
         <p class="how" id="stampText"></p>
       </div>
-      <h2>Your rewards</h2>
+      <h2 data-es="Sus recompensas">Your rewards</h2>
       <ul class="tiers" id="tiers"></ul>
       <div class="pperks">
-        <h2>Members also get</h2>
+        <h2 data-es="Los miembros también reciben">Members also get</h2>
         <div class="perks">
-          <div><span class="ic">✓</span>Reminders when your car is due</div>
-          <div><span class="ic">✓</span>Members-only specials &amp; coupons</div>
-          <div><span class="ic">✓</span>A birthday treat</div>
-          <div><span class="ic">✓</span>Your card on your phone</div>
+          <div><span class="ic">✓</span><span data-es="Recordatorios cuando le toque el servicio">Reminders when your car is due</span></div>
+          <div><span class="ic">✓</span><span data-es="Ofertas y cupones exclusivos">Members-only specials &amp; coupons</span></div>
+          <div><span class="ic">✓</span><span data-es="Un regalo de cumpleaños">A birthday treat</span></div>
+          <div><span class="ic">✓</span><span data-es="Su tarjeta en su teléfono">Your card on your phone</span></div>
         </div>
       </div>
     </div>
   </div>
   <div class="pfoot">
     <div id="addr"></div>
-    <div class="by">Rewards by BayBack</div>
+    <div class="by" data-es="Recompensas por BayBack">Rewards by BayBack</div>
   </div>
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798470930"></script>
-<script src="lib.js?v=1798470930"></script>
+<script src="config.js?v=1798471556"></script>
+<script src="lib.js?v=1798471556"></script>
 <script>
 {
-const $ = id => document.getElementById(id), esc = Shop.esc;
+const $ = id => document.getElementById(id), esc = Shop.esc, tr = Shop.tr;
+Shop.initLang(); Shop.langSwitch($('langSw'));
 const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
-const join = new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
-$('qr').innerHTML = Shop.qrSvg(join, 8);
-$('url').textContent = join.replace(/^https?:\/\//, '');
+function drawQR() {
+  const join = new URL('join.html?s=' + encodeURIComponent(slug) + (Shop.lang === 'es' ? '&lang=es' : ''), location.href).href;
+  $('qr').innerHTML = Shop.qrSvg(join, 8);
+  $('url').textContent = join.replace(/^https?:\/\//, '');
+}
+drawQR(); document.addEventListener('bb:lang', drawQR);
 // Fit the letter-size sheet on small screens without changing the printout.
 function fit() { const w = $('wrap').clientWidth, s = Math.min(1, w / 816); $('sheet').style.transform = s < 1 ? `scale(${s})` : ''; $('sheet').style.margin = s < 1 ? '0' : ''; $('wrap').style.height = s < 1 ? 1056 * s + 'px' : ''; }
 addEventListener('resize', fit); fit();
-if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }) => {
-  if (!s) return;
-  document.title = s.name + ' counter poster';
-  $('shop').textContent = s.name + ' Rewards';
+let SHOP = null, painted = false;
+function paint() {
+  const s = SHOP; if (!s) return;
+  document.title = tr(s.name + ' counter poster', 'Cartel de ' + s.name);
+  $('shop').textContent = tr(s.name + ' Rewards', 'Recompensas ' + s.name);
   document.documentElement.style.setProperty('--c', Shop.okColor(s.card_color));
-  if (/^https:\/\//.test(s.logo_url || '')) { const im = document.createElement('img'); im.src = s.logo_url; im.alt = ''; document.querySelector('.phead').prepend(im); }
+  if (!painted && /^https:\/\//.test(s.logo_url || '')) { const im = document.createElement('img'); im.src = s.logo_url; im.alt = ''; document.querySelector('.phead').prepend(im); }
   $('bonus').textContent = Number(s.bonus).toLocaleString();
   const rate = Number(s.rate) || 1;
-  $('how').innerHTML = `<b>${rate} point${rate == 1 ? '' : 's'} for every $1</b> you spend on repairs and service. Use your points on any reward below.`;
+  $('how').innerHTML = tr(`<b>${rate} point${rate == 1 ? '' : 's'} for every $1</b> you spend on repairs and service. Use your points on any reward below.`, `<b>${rate} punto${rate == 1 ? '' : 's'} por cada $1</b> que gaste en reparaciones y servicios. Use sus puntos en cualquier recompensa.`);
   if (s.stamp_on && s.stamp_goal) {
     $('stampBox').hidden = false;
     $('stamps').innerHTML = '<i></i>'.repeat(Math.min(12, s.stamp_goal));
-    $('stampText').innerHTML = `Every oil change earns a stamp. Collect <b>${s.stamp_goal}</b> and get <b>${esc(String(s.stamp_reward).replace(/^Free /, 'a free ').replace(/^(A|An) /, m => m.toLowerCase()))}</b>.`;
+    $('stampText').innerHTML = tr(`Every oil change earns a stamp. Collect <b>${s.stamp_goal}</b> and get <b>${esc(String(s.stamp_reward).replace(/^Free /, 'a free ').replace(/^(A|An) /, m => m.toLowerCase()))}</b>.`, `Cada cambio de aceite le da un sello. Junte <b>${s.stamp_goal}</b> y gane <b>${esc(s.stamp_reward)}</b>.`);
   }
   const tiers = (s.tiers && s.tiers.length ? s.tiers : [{ points: s.goal, title: s.reward }]).slice(0, s.stamp_on ? 3 : 4);
-  $('tiers').innerHTML = tiers.map(t => `<li><span class="pts">${Number(t.points).toLocaleString()}<small>points</small></span><span>${esc(t.title)}</span></li>`).join('');
+  $('tiers').innerHTML = tiers.map(t => `<li><span class="pts">${Number(t.points).toLocaleString()}<small>${tr('points', 'puntos')}</small></span><span>${esc(t.title)}</span></li>`).join('');
   const bits = [];
   if (s.address) bits.push(`<b>${esc(s.name)}</b> · ${esc(s.address)}`); else bits.push(`<b>${esc(s.name)}</b>`);
   if (s.phone) { const d = Shop.digits(s.phone).replace(/^1(?=\d{10}$)/, ''); bits.push(esc(d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : s.phone)); }
   $('addr').innerHTML = bits.join('<br>');
-});
+  painted = true;
+}
+document.addEventListener('bb:lang', paint);
+if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }) => { if (s) { SHOP = s; paint(); } });
 }
 </script>
 </body>

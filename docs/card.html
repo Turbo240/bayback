@@ -15,10 +15,10 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798470930">
+<link rel="stylesheet" href="app.css?v=1798471556">
 <style>
 body{padding-top:env(safe-area-inset-top)}
-.top{background:var(--red);padding:22px 0 70px}
+.top{background:var(--red);padding:14px 0 70px}
 .cardwrap{margin-top:-58px;display:grid;justify-items:center}
 .welcome{background:var(--hz);color:#16181d;border-radius:14px;padding:14px 16px;margin:18px 0 0;font-weight:500}
 .info{display:grid;gap:12px;margin-top:22px}
@@ -29,43 +29,44 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </style>
 </head>
 <body>
-<div class="top"></div>
+<div class="top"><div class="narrow langbar" id="langSw" style="padding-top:0"></div></div>
 <main class="narrow" style="padding-bottom:calc(40px + env(safe-area-inset-bottom))">
   <div id="setup"></div>
-  <div class="cardwrap" id="cardBox"><div class="lcard" style="opacity:.6"><div><h3>Loading your card…</h3></div><div></div><div></div><div class="stripe"></div></div></div>
+  <div class="cardwrap" id="cardBox"><div class="lcard" style="opacity:.6"><div><h3 data-es="Cargando su tarjeta…">Loading your card…</h3></div><div></div><div></div><div class="stripe"></div></div></div>
   <div id="installSlot" style="margin-top:18px"></div>
-  <div id="welcome" class="welcome" hidden>You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
+  <div id="welcome" class="welcome" hidden data-es="¡Ya es miembro! Muestre esta tarjeta en el mostrador para que le sumemos puntos. Guárdela en su pantalla de inicio para tenerla siempre a la mano.">You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
   <div class="info" id="info"></div>
   <div class="panel" id="pushPanel" hidden style="margin-top:14px">
-    <div class="muted small">Phone notifications</div>
-    <p id="pushMsg" style="margin:4px 0 10px">Get a notification when your oil change is due or a reward is ready.</p>
-    <button class="red" type="button" id="pushBtn">Turn on notifications</button>
+    <div class="muted small" data-es="Notificaciones en el teléfono">Phone notifications</div>
+    <p id="pushMsg" style="margin:4px 0 10px" data-es="Reciba una notificación cuando le toque el servicio o tenga una recompensa lista.">Get a notification when your oil change is due or a reward is ready.</p>
+    <button class="red" type="button" id="pushBtn" data-es="Activar notificaciones">Turn on notifications</button>
   </div>
   <details class="save panel" id="editMe" hidden style="margin-top:14px">
-    <summary>Edit my info</summary>
+    <summary data-es="Editar mis datos">Edit my info</summary>
     <form class="form" id="meForm" style="margin-top:12px" novalidate>
-      <label class="full">Name<input id="mName" autocomplete="name" required></label>
-      <label class="full">Mobile number<input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" required></label>
-      <label class="full">Email<input id="mEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
-      <label class="full">Vehicle<input id="mCar"></label>
-      <label class="check full"><input type="checkbox" id="mEmails"> <span>Email me when my next oil change is due</span></label>
-      <label class="check full"><input type="checkbox" id="mTexts"> <span>OK to text me reminders and rewards</span></label>
+      <label class="full"><span data-es="Nombre">Name</span><input id="mName" autocomplete="name" required></label>
+      <label class="full"><span data-es="Número de celular">Mobile number</span><input id="mPhone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <label class="full"><span data-es="Correo electrónico">Email</span><input id="mEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label class="full"><span data-es="Vehículo">Vehicle</span><input id="mCar"></label>
+      <label class="check full"><input type="checkbox" id="mEmails"> <span data-es="Envíenme recordatorios de servicio y ofertas por correo">Email me service reminders and specials</span></label>
+      <label class="check full"><input type="checkbox" id="mTexts"> <span data-es="Pueden enviarme mensajes de texto con recordatorios y recompensas">OK to text me reminders and rewards</span></label>
       <div class="err full" id="mErr" aria-live="polite"></div>
-      <div class="full"><button class="red" type="submit" id="mBtn" style="width:100%">Save my info</button></div>
+      <div class="full"><button class="red" type="submit" id="mBtn" style="width:100%" data-es="Guardar mis datos">Save my info</button></div>
     </form>
   </details>
-  <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
+  <p class="muted small" style="text-align:center;margin-top:28px" data-es="Recompensas por BayBack">Rewards by BayBack</p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798470930"></script>
-<script src="lib.js?v=1798470930"></script>
-<script src="extras.js?v=1798470930"></script>
+<script src="config.js?v=1798471556"></script>
+<script src="lib.js?v=1798471556"></script>
+<script src="extras.js?v=1798471556"></script>
 <script>
 {
-const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
+const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD, tr } = Shop;
 const qs = new URLSearchParams(location.search);
-let token = qs.get('t'), lastSlug = '';
+let token = qs.get('t'), lastSlug = '', CARD = null, langSynced = false;
+Shop.initLang(); Shop.langSwitch($('langSw'));
 try { lastSlug = localStorage.getItem('lastShop') || ''; } catch (_) {}
 try { if (token) localStorage.setItem('cardToken', token); else token = localStorage.getItem('cardToken'); } catch (_) {}
 // Keep the private link in the address bar so "Add to Home Screen" saves it.
@@ -75,7 +76,7 @@ if (qs.get('new')) { $('welcome').hidden = false; history.replaceState(null, '',
 const isIOS = Shop.isIOS;
 // The home-screen name is the shop's: "Cartech Card".
 function setAppName(shopName) {
-  const label = (shopName || 'Rewards') + ' Card';
+  const label = (shopName || 'Rewards') + tr(' Card', '');
   document.getElementById('appTitle').setAttribute('content', label);   // iPhone
   if (isIOS) return;
   const abs = p => new URL(p, location.href).href;                         // Android: a manifest made for this shop
@@ -88,23 +89,26 @@ function setAppName(shopName) {
   try { l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' })); } catch (_) { l.href = 'card.webmanifest'; }
 }
 if (!isIOS) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'card.webmanifest'; document.head.appendChild(l); }
-Shop.installBar(document.getElementById('installSlot'), { key: 'card', text: 'Put your rewards card on your home screen.', allowIOS: false });
+Shop.installBar(document.getElementById('installSlot'), { key: 'card', text: tr('Put your rewards card on your home screen.', 'Ponga su tarjeta de recompensas en la pantalla de inicio.'), allowIOS: false });
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
 function noCard(msg) {
   $('cardBox').innerHTML = `<div class="panel" style="margin-top:70px;width:100%"><h2>${esc(msg)}</h2>
-    <p class="muted">If you already joined, ask us at the counter and we'll text you your card link.</p>
-    ${lastSlug ? `<p><a class="btn red" href="join.html?s=${encodeURIComponent(lastSlug)}">Join rewards</a></p>` : ''}</div>`;
+    <p class="muted">${tr('If you already joined, ask us at the counter and we\'ll text you your card link.', 'Si ya se unió, pregúntenos en el mostrador y le enviaremos el enlace de su tarjeta.')}</p>
+    ${lastSlug ? `<p><a class="btn red" href="join.html?s=${encodeURIComponent(lastSlug)}">${tr('Join rewards', 'Unirme a las recompensas')}</a></p>` : ''}</div>`;
 }
 
 async function load() {
-  if (!sb) { Shop.setupNotice($('setup')); noCard('Card not available yet'); return; }
-  if (!token) { noCard('No card on this phone yet'); return; }
+  if (!sb) { Shop.setupNotice($('setup')); noCard(tr('Card not available yet', 'La tarjeta aún no está disponible')); return; }
+  if (!token) { noCard(tr('No card on this phone yet', 'Aún no hay tarjeta en este teléfono')); return; }
   const { data: c, error } = await sb.rpc('get_card', { p_token: token });
   if (error) { noCard(Shop.friendly(error)); return; }
-  if (!c) { try { localStorage.removeItem('cardToken'); } catch (_) {} noCard('We couldn\u2019t find that card'); return; }
+  if (!c) { try { localStorage.removeItem('cardToken'); } catch (_) {} noCard(tr('We couldn\u2019t find that card', 'No encontramos esa tarjeta')); return; }
+  CARD = c;
+  if (!langSynced && c.lang && !qs.get('lang')) { let saved = null; try { saved = localStorage.getItem('bbLang'); } catch (_) {} langSynced = true; if (!saved && c.lang !== Shop.lang) { Shop.setLang(c.lang, false); return; } }
+  if (c.lang !== Shop.lang) { c.lang = Shop.lang; sb.rpc('set_card_lang', { p_token: token, p_lang: Shop.lang }).then(() => {}); }
   const s = c.shop, pts = c.points, pct = Math.min(100, pts / s.goal * 100), left = Math.max(0, s.goal - pts);
-  document.title = s.name + ' rewards card';
+  document.title = tr(s.name + ' rewards card', 'Tarjeta de recompensas ' + s.name);
   setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
   const tiers = (s.tiers && s.tiers.length ? s.tiers : [{ points: s.goal, title: s.reward }]).slice().sort((a, b) => a.points - b.points);
@@ -113,30 +117,38 @@ async function load() {
     name: c.name, code: c.code, points: pts, goal: (nextT || topT).points, reward: (nextT || topT).title, ready: readyT && nextT ? readyT.title : '', qr: Shop.qrSvg(c.code),
     stamps: c.stamps, stampGoal: s.stamp_on ? s.stamp_goal : 0, stampReward: s.stamp_reward });
   const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
-  const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? h.service + ': ' + h.note : (h.note || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
-      ${h.stamps ? `<span class="${h.stamps > 0 ? 'plus' : 'minus'}">${h.stamps > 0 ? '+1 stamp' : h.stamps + ' stamps'}</span>` : `<span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span>`}</li>`).join('');
-  const offers = (c.offers || []).map(o => `<div class="offer"><div class="muted small">Special for you</div><div style="font-weight:800;font-size:19px">${esc(o.title)}</div>${o.body ? `<p style="margin:4px 0;white-space:pre-line">${esc(o.body)}</p>` : ''}${o.code ? `<div class="code">${esc(o.code)}</div>` : ''}<div class="muted small">Show this at the counter${o.expires_on ? ' · good through ' + esc(fmtD(o.expires_on)) : ''}</div></div>`).join('');
+  const SVC_ES = { 'Oil change': 'Cambio de aceite', Brakes: 'Frenos', Tires: 'Llantas', Inspection: 'Inspección', Alignment: 'Alineación', Battery: 'Batería', Diagnostics: 'Diagnóstico', 'A/C': 'Aire acondicionado', Engine: 'Motor', Transmission: 'Transmisión', Other: 'Otro' };
+  const noteEs = n => Shop.lang !== 'es' || !n ? n : n === 'Welcome bonus' ? 'Bono de bienvenida' : SVC_ES[n] || n.replace(/^Redeemed: /, 'Canjeado: ').replace(/^Used coupon: /, 'Cupón usado: ').replace(/^Redeemed /, 'Canjeado ');
+  const svcEs = v => Shop.lang === 'es' ? SVC_ES[v] || v : v;
+  const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? svcEs(h.service) + ': ' + noteEs(h.note) : (noteEs(h.note) || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
+      ${h.stamps ? `<span class="${h.stamps > 0 ? 'plus' : 'minus'}">${h.stamps > 0 ? tr('+1 stamp', '+1 sello') : h.stamps + tr(' stamps', ' sellos')}</span>` : `<span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span>`}</li>`).join('');
+  const offers = (c.offers || []).map(o => `<div class="offer"><div class="muted small">${tr('Special for you', 'Especial para usted')}</div><div style="font-weight:800;font-size:19px">${esc(o.title)}</div>${o.body ? `<p style="margin:4px 0;white-space:pre-line">${esc(o.body)}</p>` : ''}${o.code ? `<div class="code">${esc(o.code)}</div>` : ''}<div class="muted small">${tr('Show this at the counter', 'Muéstrelo en el mostrador')}${o.expires_on ? tr(' · good through ', ' · válido hasta el ') + esc(fmtD(o.expires_on)) : ''}</div></div>`).join('');
   $('info').innerHTML = `
-    ${offers ? `<div class="panel" id="offers"><div class="muted small">Your offers</div>${offers}</div>` : ''}
-    <div class="panel"><div class="muted small">Next service</div>
-      <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : 'Not scheduled'}</div>
-      <div class="muted">${esc(c.next_service_note || (c.vehicle ? 'for your ' + c.vehicle : ''))}</div>
-      <div class="btnrow">${Extras.safeHttps(s.booking_url) ? `<a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.booking_url))}">Book online</a>` : ''}
-      ${s.phone ? `<a class="btn alt" href="tel:${esc(Shop.digits(s.phone))}">${Extras.safeHttps(s.booking_url) ? 'Call' : 'Call to book'}: ${esc(s.phone)}</a>` : ''}
-      ${s.address ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(Extras.mapsLink(s.name, s.address))}">Directions</a>` : ''}</div></div>
-    ${Extras.safeHttps(s.review_url) ? `<div class="panel"><div class="muted small">Happy with your service?</div><p style="margin:4px 0 10px">A quick Google review helps ${esc(s.name)} a lot.</p><a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.review_url))}">Leave us a Google review</a></div>` : ''}
-    <div class="panel"><div class="muted small">How it works</div>
-      <p>${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. Use your points on any reward below.</p>
-      <ul class="rlist" id="rewardList">${tiers.map(t => `<li><span><b>${esc(t.title)}</b><br><span class="muted small">${Number(t.points).toLocaleString()} points</span></span>${t.points <= pts ? '<span class="ok">Ready</span>' : `<span class="muted small">${(t.points - pts).toLocaleString()} to go</span>`}</li>`).join('')}</ul></div>
-    ${c.has_email ? `<div class="panel" id="emailPanel"><div class="muted small">Reminder emails</div>
-      <p style="margin:4px 0 10px">${c.emails_ok ? `We'll email you service reminders and specials.` : `You won't get reminder emails from ${esc(s.name)}.`}</p>
-      <button class="alt" type="button" id="emailToggle">${c.emails_ok ? 'Stop reminder emails' : 'Turn reminder emails back on'}</button></div>` : ''}
-    ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>Save this card to your home screen</summary>
-      ${isIOS ? '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
-              : '<ol><li>Tap the <b>\u22EE</b> menu at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol>'}
-      <p class="small muted">This link is your private card. Don't share it.</p>
-      <button class="alt" type="button" id="copyLink">Copy my card link</button></details>`}
-    <div class="panel"><div class="muted small">Your points history</div><ul class="hist">${hist || '<li class="muted">Nothing yet.</li>'}</ul></div>
+    ${offers ? `<div class="panel" id="offers"><div class="muted small">${tr('Your offers', 'Sus ofertas')}</div>${offers}</div>` : ''}
+    <div class="panel"><div class="muted small">${tr('Next service', 'Próximo servicio')}</div>
+      <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : tr('Not scheduled', 'Sin programar')}</div>
+      <div class="muted">${esc(c.next_service_note || (c.vehicle ? tr('for your ', 'para su ') + c.vehicle : ''))}</div>
+      <div class="btnrow">${Extras.safeHttps(s.booking_url) ? `<a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.booking_url))}">${tr('Book online', 'Reservar en línea')}</a>` : ''}
+      ${s.phone ? `<a class="btn alt" href="tel:${esc(Shop.digits(s.phone))}">${Extras.safeHttps(s.booking_url) ? tr('Call', 'Llamar') : tr('Call to book', 'Llamar para reservar')}: ${esc(s.phone)}</a>` : ''}
+      ${s.address ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(Extras.mapsLink(s.name, s.address))}">${tr('Directions', 'Cómo llegar')}</a>` : ''}</div></div>
+    ${Extras.safeHttps(s.review_url) ? `<div class="panel"><div class="muted small">${tr('Happy with your service?', '¿Contento con el servicio?')}</div><p style="margin:4px 0 10px">${tr('A quick Google review helps ' + esc(s.name) + ' a lot.', 'Una reseña rápida en Google ayuda mucho a ' + esc(s.name) + '.')}</p><a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.review_url))}">${tr('Leave us a Google review', 'Déjenos una reseña en Google')}</a></div>` : ''}
+    <div class="panel"><div class="muted small">${tr('How it works', 'Cómo funciona')}</div>
+      <p>${Shop.lang === 'es'
+        ? `${s.stamp_on ? `<b>Cada cambio de aceite le da un sello.</b> Junte ${s.stamp_goal} y gane <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} punto${s.rate == 1 ? '' : 's'} por cada $1</b> en ${s.stamp_on ? 'otras ' : ''}reparaciones y servicios. Use sus puntos en cualquiera de las recompensas de abajo.`
+        : `${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. Use your points on any reward below.`}</p>
+      <ul class="rlist" id="rewardList">${tiers.map(t => `<li><span><b>${esc(t.title)}</b><br><span class="muted small">${Number(t.points).toLocaleString()} ${tr('points', 'puntos')}</span></span>${t.points <= pts ? `<span class="ok">${tr('Ready', 'Lista')}</span>` : `<span class="muted small">${tr('', 'faltan ')}${(t.points - pts).toLocaleString()}${tr(' to go', '')}</span>`}</li>`).join('')}</ul></div>
+    ${c.has_email ? `<div class="panel" id="emailPanel"><div class="muted small">${tr('Reminder emails', 'Correos de recordatorio')}</div>
+      <p style="margin:4px 0 10px">${c.emails_ok ? tr(`We'll email you service reminders and specials.`, 'Le enviaremos por correo recordatorios de servicio y ofertas especiales.') : tr(`You won't get reminder emails from ${esc(s.name)}.`, `No recibirá correos de ${esc(s.name)}.`)}</p>
+      <button class="alt" type="button" id="emailToggle">${c.emails_ok ? tr('Stop reminder emails', 'Dejar de recibir correos') : tr('Turn reminder emails back on', 'Volver a recibir correos')}</button></div>` : ''}
+    ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>${tr('Save this card to your home screen', 'Guarde esta tarjeta en su pantalla de inicio')}</summary>
+      ${Shop.lang === 'es'
+        ? (isIOS ? '<ol><li>Toque el botón <b>Compartir</b> abajo en Safari.</li><li>Toque <b>Agregar a pantalla de inicio</b> y luego <b>Agregar</b>.</li></ol>'
+                 : '<ol><li>Toque el menú <b>\u22EE</b> arriba a la derecha en Chrome.</li><li>Toque <b>Agregar a la pantalla principal</b> y luego <b>Agregar</b>.</li></ol>')
+        : (isIOS ? '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
+                 : '<ol><li>Tap the <b>\u22EE</b> menu at the top right of Chrome.</li><li>Tap <b>Add to Home screen</b>, then <b>Add</b>.</li></ol>')}
+      <p class="small muted">${tr("This link is your private card. Don't share it.", 'Este enlace es su tarjeta privada. No lo comparta.')}</p>
+      <button class="alt" type="button" id="copyLink">${tr('Copy my card link', 'Copiar el enlace de mi tarjeta')}</button></details>`}
+    <div class="panel"><div class="muted small">${tr('Your points history', 'Historial de puntos')}</div><ul class="hist">${hist || `<li class="muted">${tr('Nothing yet.', 'Nada todavía.')}</li>`}</ul></div>
     ${s.address ? `<p class="muted small" style="text-align:center">${esc(s.name)} · ${esc(s.address)}</p>` : ''}`;
   if (!$('editMe').open) {
     $('editMe').hidden = false;
@@ -145,9 +157,9 @@ async function load() {
     $('mEmails').checked = c.emails_ok !== false; $('mTexts').checked = c.texts_ok !== false;
   }
   const et = $('emailToggle');
-  if (et) et.onclick = async () => { et.disabled = true; const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: !c.emails_ok }); if (error) { et.disabled = false; return Shop.toast(Shop.friendly(error)); } Shop.toast(c.emails_ok ? 'Reminder emails stopped' : 'Reminder emails are back on'); load(); };
+  if (et) et.onclick = async () => { et.disabled = true; const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: !c.emails_ok }); if (error) { et.disabled = false; return Shop.toast(Shop.friendly(error)); } Shop.toast(c.emails_ok ? tr('Reminder emails stopped', 'Ya no recibirá correos') : tr('Reminder emails are back on', 'Volverá a recibir correos')); load(); };
   const cp = $('copyLink');
-  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast('Link copied'); } catch (_) { Shop.toast(location.href); } };
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast(tr('Link copied', 'Enlace copiado')); } catch (_) { Shop.toast(location.href); } };
 }
 if (window.Extras) Extras.enhanceVehicle($('mCar'));
 /* ---------- phone notifications ---------- */
@@ -159,14 +171,14 @@ async function renderPush() {
   if (!token || !sb) return;
   if (!pushOK) {
     if (isIOS && !standalone) { p.hidden = false; btn.hidden = true;
-      msg.innerHTML = 'Want a notification when your oil change is due? On iPhone, first save this card to your Home Screen (Share \u2192 Add to Home Screen), then open it from there and turn notifications on.'; }
+      msg.innerHTML = tr('Want a notification when your oil change is due? On iPhone, first save this card to your Home Screen (Share \u2192 Add to Home Screen), then open it from there and turn notifications on.', '¿Quiere una notificación cuando le toque el cambio de aceite? En iPhone, primero guarde esta tarjeta en su pantalla de inicio (Compartir \u2192 Agregar a pantalla de inicio), ábrala desde ahí y active las notificaciones.'); }
     return;
   }
   p.hidden = false; btn.hidden = false;
   const s = await pushSub();
-  if (Notification.permission === 'denied') { msg.textContent = 'Notifications are blocked for this site. You can allow them in your phone\u2019s settings.'; btn.hidden = true; return; }
-  if (s) { msg.textContent = 'Notifications are on. We\u2019ll let you know when your oil change is due or a reward is ready.'; btn.textContent = 'Turn off notifications'; btn.className = 'alt'; btn.dataset.on = '1'; }
-  else { msg.textContent = 'Get a notification when your oil change is due or a reward is ready.'; btn.textContent = 'Turn on notifications'; btn.className = 'red'; btn.dataset.on = ''; }
+  if (Notification.permission === 'denied') { msg.textContent = tr('Notifications are blocked for this site. You can allow them in your phone\u2019s settings.', 'Las notificaciones están bloqueadas para este sitio. Puede permitirlas en los ajustes de su teléfono.'); btn.hidden = true; return; }
+  if (s) { msg.textContent = tr('Notifications are on. We\u2019ll let you know when your oil change is due or a reward is ready.', 'Las notificaciones están activadas. Le avisaremos cuando le toque el servicio o tenga una recompensa lista.'); btn.textContent = tr('Turn off notifications', 'Desactivar notificaciones'); btn.className = 'alt'; btn.dataset.on = '1'; }
+  else { msg.textContent = tr('Get a notification when your oil change is due or a reward is ready.', 'Reciba una notificación cuando le toque el servicio o tenga una recompensa lista.'); btn.textContent = tr('Turn on notifications', 'Activar notificaciones'); btn.className = 'red'; btn.dataset.on = ''; }
 }
 $('pushBtn').addEventListener('click', async () => {
   const btn = $('pushBtn'); btn.disabled = true;
@@ -174,44 +186,46 @@ $('pushBtn').addEventListener('click', async () => {
     if (btn.dataset.on) {
       const s = await pushSub();
       if (s) { await sb.rpc('remove_push_sub', { p_token: token, p_endpoint: s.endpoint }); await s.unsubscribe(); }
-      Shop.toast('Notifications turned off');
+      Shop.toast(tr('Notifications turned off', 'Notificaciones desactivadas'));
     } else {
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { Shop.toast('Notifications weren\u2019t allowed'); return; }
+      if (perm !== 'granted') { Shop.toast(tr('Notifications weren\u2019t allowed', 'No se permitieron las notificaciones')); return; }
       const { data: key, error: ke } = await sb.rpc('get_push_key');
-      if (ke || !key) { Shop.toast('Notifications aren\u2019t available yet. Please try later.'); return; }
+      if (ke || !key) { Shop.toast(tr('Notifications aren\u2019t available yet. Please try later.', 'Las notificaciones aún no están disponibles. Inténtelo más tarde.')); return; }
       const reg = await navigator.serviceWorker.ready;
       const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
       const j = s.toJSON();
       const { error } = await sb.rpc('save_push_sub', { p_token: token, p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
       if (error) { await s.unsubscribe(); Shop.toast(Shop.friendly(error)); return; }
-      Shop.toast('Notifications are on');
+      Shop.toast(tr('Notifications are on', 'Notificaciones activadas'));
     }
-  } catch (e) { Shop.toast('Couldn\u2019t change notifications on this phone.'); }
+  } catch (e) { Shop.toast(tr('Couldn\u2019t change notifications on this phone.', 'No se pudieron cambiar las notificaciones en este teléfono.')); }
   finally { btn.disabled = false; renderPush(); }
 });
 renderPush();
 $('meForm').addEventListener('submit', async e => {
   e.preventDefault(); $('mErr').textContent = '';
-  if (!$('mName').value.trim()) return $('mErr').textContent = 'Please enter your name.';
-  if (Shop.digits($('mPhone').value).length < 10) return $('mErr').textContent = 'Please enter a 10-digit phone number.';
+  if (!$('mName').value.trim()) return $('mErr').textContent = tr('Please enter your name.', 'Escriba su nombre.');
+  if (Shop.digits($('mPhone').value).length < 10) return $('mErr').textContent = tr('Please enter a 10-digit phone number.', 'Escriba un número de teléfono de 10 dígitos.');
   const em = $('mEmail').value.trim();
-  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return $('mErr').textContent = 'That email doesn\u2019t look right.';
-  $('mBtn').disabled = true; $('mBtn').textContent = 'Saving\u2026';
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return $('mErr').textContent = tr('That email doesn\u2019t look right.', 'Ese correo no parece correcto.');
+  $('mBtn').disabled = true; $('mBtn').textContent = tr('Saving\u2026', 'Guardando\u2026');
   const { error } = await sb.rpc('update_my_card', { p_token: token, p_name: $('mName').value, p_phone: $('mPhone').value, p_email: em,
     p_vehicle: $('mCar').value, p_emails_ok: $('mEmails').checked, p_texts_ok: $('mTexts').checked });
-  $('mBtn').disabled = false; $('mBtn').textContent = 'Save my info';
+  $('mBtn').disabled = false; $('mBtn').textContent = tr('Save my info', 'Guardar mis datos');
   if (error) return $('mErr').textContent = Shop.friendly(error);
-  $('editMe').open = false; Shop.toast('Your info is saved'); load();
+  $('editMe').open = false; Shop.toast(tr('Your info is saved', 'Sus datos se guardaron')); load();
 });
 (async () => {
   if (qs.get('unsub') && token && sb) {
     history.replaceState(null, '', 'card.html?t=' + encodeURIComponent(token));
     const { error } = await sb.rpc('set_card_emails', { p_token: token, p_on: false });
-    Shop.toast(error ? Shop.friendly(error) : 'Done. You won\u2019t get reminder emails anymore.');
+    Shop.toast(error ? Shop.friendly(error) : tr('Done. You won\u2019t get reminder emails anymore.', 'Listo. Ya no recibirá correos de recordatorio.'));
   }
   load();
 })();
+// Language switch: redraw and remember it on the card (so emails match).
+document.addEventListener('bb:lang', () => { langSynced = true; renderPush(); if (CARD) load(); });
 // Refresh points when the customer comes back to the card.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 }

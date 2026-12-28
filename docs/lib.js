@@ -1,6 +1,42 @@
 // Shared helpers for every page.
 (function () {
   const cfg = window.SHOP_CONFIG || {};
+  // ---------- Language (customer pages: English / Spanish) ----------
+  let lang = 'en';
+  const tr = (en, es) => lang === 'es' && es != null ? es : en;
+  function initLang() {
+    let l = new URLSearchParams(location.search).get('lang');
+    try { l = l || localStorage.getItem('bbLang'); } catch (_) {}
+    if (!l) l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
+    setLang(l === 'es' ? 'es' : 'en', false);
+    return lang;
+  }
+  // Swaps static text: elements carry data-es (text) or data-es-html (markup) and data-es-ph (placeholder).
+  function applyLang(root = document) {
+    document.documentElement.lang = lang;
+    root.querySelectorAll('[data-es],[data-es-html],[data-es-ph]').forEach(el => {
+      if (el.dataset.en == null && (el.dataset.es != null || el.dataset.esHtml != null)) el.dataset.en = el.innerHTML;
+      if (el.dataset.esPh != null && el.dataset.enPh == null) el.dataset.enPh = el.placeholder || '';
+      if (el.dataset.es != null) { if (lang === 'es') el.textContent = el.dataset.es; else el.innerHTML = el.dataset.en; }
+      if (el.dataset.esHtml != null) el.innerHTML = lang === 'es' ? el.dataset.esHtml : el.dataset.en;
+      if (el.dataset.esPh != null) el.placeholder = lang === 'es' ? el.dataset.esPh : el.dataset.enPh;
+    });
+  }
+  function setLang(l, save = true) {
+    lang = l === 'es' ? 'es' : 'en';
+    if (save) try { localStorage.setItem('bbLang', lang); } catch (_) {}
+    applyLang();
+    const ih = document.getElementById('iosHelp'); if (ih) ih.remove();
+    document.dispatchEvent(new Event('bb:lang'));
+  }
+  // A small English / Español switch.
+  function langSwitch(container) {
+    if (!container) return;
+    container.innerHTML = '<div class="langsw" role="group" aria-label="Language"><button type="button" data-l="en">English</button><button type="button" data-l="es">Español</button></div>';
+    const paint = () => container.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+    container.onclick = e => { const b = e.target.closest('button[data-l]'); if (b && b.dataset.l !== lang) setLang(b.dataset.l); };
+    document.addEventListener('bb:lang', paint); paint();
+  }
   const ready = cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('YOUR-PROJECT') && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_ANON_KEY.includes('YOUR-');
   const sb = ready && window.supabase ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
 
@@ -43,9 +79,21 @@
     shops_oil_months_check: 'Months between oil changes must be between 1 and 24.',
     shops_reminder_offer_check: 'Keep the offer under 120 characters.'
   };
+  const ERR_ES = {
+    name_required: 'Escriba su nombre.',
+    phone_required: 'Escriba un número de teléfono de 10 dígitos.',
+    already_member: 'Ese número ya tiene una tarjeta. Pregúntenos en el mostrador y le enviamos su enlace.',
+    shop_not_found: 'No encontramos el programa de recompensas de este taller. Revise el enlace o pregunte en el mostrador.',
+    card_not_found: 'No encontramos esa tarjeta.',
+    bad_email: 'Ese correo no parece correcto.',
+    phone_in_use: 'Otra tarjeta ya usa ese número. Pregúntenos en el mostrador.',
+    bad_push_endpoint: 'Este navegador no admite notificaciones.',
+    bad_push_keys: 'No se pudieron activar las notificaciones. Inténtelo de nuevo.'
+  };
   function friendly(e) {
     const m = (e && (e.message || e.error_description || e.msg)) || String(e || 'Something went wrong');
-    for (const k in ERR) if (m.includes(k)) return ERR[k];
+    for (const k in ERR) if (m.includes(k)) return tr(ERR[k], ERR_ES[k]);
+    if (/Failed to fetch|NetworkError/i.test(m)) return tr('No connection. Check your internet and try again.', 'Sin conexión. Revise su internet e inténtelo de nuevo.');
     if (/Invalid login/i.test(m)) return 'Wrong email or password.';
     if (/Email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox (and spam folder) for the link.';
     if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
@@ -57,7 +105,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const parseD = s => s ? new Date(String(s).slice(0, 10) + 'T00:00') : null;
-  const fmtD = v => { if (!v) return '\u2014'; const d = typeof v === 'string' && v.length === 10 ? parseD(v) : new Date(v); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const fmtD = v => { if (!v) return '\u2014'; const d = typeof v === 'string' && v.length === 10 ? parseD(v) : new Date(v); return d.toLocaleDateString(lang === 'es' ? 'es-US' : undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
   const localDate = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const digits = s => String(s || '').replace(/\D/g, '');
 
@@ -93,7 +141,7 @@
   function stampsHTML(n, goal, cls = '') {
     const g = Math.max(2, Number(goal) || 5), k = Math.min(g, Math.max(0, Number(n) || 0));
     let h = ''; for (let i = 0; i < g; i++) h += `<i class="st${i < k ? ' on' : ''}" aria-hidden="true"></i>`;
-    return `<span class="stamps ${cls}" role="img" aria-label="${k} of ${g} oil change stamps">${h}<i class="st free" aria-hidden="true">FREE</i></span>`;
+    return `<span class="stamps ${cls}" role="img" aria-label="${k} / ${g}">${h}<i class="st free" aria-hidden="true">${tr('FREE', 'GRATIS')}</i></span>`;
   }
   // d: { shop, logo, theme, color, name, code, points, goal, reward, qr(html), stamps, stampGoal, stampReward }
   function cardHTML(d) {
@@ -102,14 +150,14 @@
     const pts = Math.max(0, Number(d.points) || 0), goal = Math.max(1, Number(d.goal) || 500), left = Math.max(0, goal - pts);
     const logo = /^https:\/\/|^blob:|^data:image\//.test(d.logo || '') ? `<img class="lc-logo" src="${esc(d.logo)}" alt="">` : '';
     return `<div class="lcard t-${theme}${light ? ' lc-light' : ''}" style="--c:${color}" aria-label="Rewards card">
-      <div class="lc-top">${logo}<div><h3>${esc(d.shop)}</h3><div class="lc-sub">Rewards member</div></div></div>
-      <div class="mid"><div><div class="pnum">${pts}</div><div class="lc-sub">points</div></div><div class="qr">${d.qr || ''}</div></div>
+      <div class="lc-top">${logo}<div><h3>${esc(d.shop)}</h3><div class="lc-sub">${tr('Rewards member', 'Miembro de recompensas')}</div></div></div>
+      <div class="mid"><div><div class="pnum">${pts}</div><div class="lc-sub">${tr('points', 'puntos')}</div></div><div class="qr">${d.qr || ''}</div></div>
       <div class="lc-foot"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(d.name)}</span><span>${esc(d.code)}</span></div>
         <div class="meter"><i style="width:${Math.min(100, pts / goal * 100)}%"></i></div>
-        <div class="lc-note">${left ? left.toLocaleString() + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div>
-        ${d.ready && left ? `<div class="lc-note"><b>Ready now:</b> ${esc(d.ready)}</div>` : ''}
-        ${d.stampGoal ? `<div class="lc-stamps"><span class="lc-note">Oil changes</span>${stampsHTML(d.stamps, d.stampGoal)}</div>
-        <div class="lc-note">${(Number(d.stamps) || 0) >= d.stampGoal ? esc(d.stampReward) + ' ready! Mention it at the counter.' : (d.stampGoal - (Number(d.stamps) || 0)) + ' more to ' + esc(d.stampReward).replace(/^./, m => m.toLowerCase())}</div>` : ''}</div>
+        <div class="lc-note">${left ? tr(left.toLocaleString() + ' points to ' + esc(d.reward), 'Faltan ' + left.toLocaleString() + ' puntos para ' + esc(d.reward)) : tr('Reward ready: ' + esc(d.reward) + '. Mention it at the counter!', '¡Recompensa lista: ' + esc(d.reward) + '! Menciónela en el mostrador.')}</div>
+        ${d.ready && left ? `<div class="lc-note"><b>${tr('Ready now:', 'Lista ya:')}</b> ${esc(d.ready)}</div>` : ''}
+        ${d.stampGoal ? `<div class="lc-stamps"><span class="lc-note">${tr('Oil changes', 'Cambios de aceite')}</span>${stampsHTML(d.stamps, d.stampGoal)}</div>
+        <div class="lc-note">${(Number(d.stamps) || 0) >= d.stampGoal ? tr(esc(d.stampReward) + ' ready! Mention it at the counter.', '¡' + esc(d.stampReward) + ' lista! Menciónela en el mostrador.') : tr((d.stampGoal - (Number(d.stamps) || 0)) + ' more to ' + esc(d.stampReward).replace(/^./, m => m.toLowerCase()), 'Faltan ' + (d.stampGoal - (Number(d.stamps) || 0)) + ' para ' + esc(d.stampReward).replace(/^./, m => m.toLowerCase()))}</div>` : ''}</div>
       <div class="stripe"></div></div>`;
   }
   // Shrinks a picked image to at most 512px, as PNG (keeps transparency).
@@ -133,7 +181,7 @@
   const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   let deferred = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.dispatchEvent(new Event('bb:installable')); });
-  addEventListener('appinstalled', () => { deferred = null; document.querySelectorAll('.install-bar').forEach(b => b.hidden = true); toast('Installed! Look for the icon on your home screen.'); });
+  addEventListener('appinstalled', () => { deferred = null; document.querySelectorAll('.install-bar').forEach(b => b.hidden = true); toast(tr('Installed! Look for the icon on your home screen.', '¡Instalada! Busque el ícono en su pantalla de inicio.')); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   // opts: { text, key, iosOnly(false), allowIOS(true) }
   function installBar(container, opts = {}) {
@@ -142,7 +190,7 @@
     try { if (Date.now() - Number(localStorage.getItem(key) || 0) < 7 * 864e5) return; } catch (_) {}
     const bar = document.createElement('div');
     bar.className = 'install-bar'; bar.hidden = true;
-    bar.innerHTML = `<img src="icon-192.png" alt="" width="40" height="40"><span>${esc(opts.text || 'Install this app for one-tap access.')}</span><button type="button" class="red" data-go>Install</button><button type="button" class="x" data-x aria-label="Not now">\u00d7</button>`;
+    bar.innerHTML = `<img src="icon-192.png" alt="" width="40" height="40"><span>${esc(opts.text || 'Install this app for one-tap access.')}</span><button type="button" class="red" data-go>${tr('Install', 'Instalar')}</button><button type="button" class="x" data-x aria-label="${tr('Not now', 'Ahora no')}">\u00d7</button>`;
     container.prepend(bar);
     const show = () => { bar.hidden = false; };
     if (deferred) show();
@@ -158,7 +206,11 @@
     let d = document.getElementById('iosHelp');
     if (!d) {
       d = document.createElement('div'); d.id = 'iosHelp'; d.className = 'sheet'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-      d.innerHTML = `<div class="sheet-box"><h3>Add to your home screen</h3>
+      d.innerHTML = lang === 'es' ? `<div class="sheet-box"><h3>Agregar a su pantalla de inicio</h3>
+        <ol><li>Toque el botón <b>Compartir</b> <span class="shr" aria-hidden="true">\u2191</span> abajo en Safari.</li>
+        <li>Baje y toque <b>Agregar a pantalla de inicio</b>.</li><li>Toque <b>Agregar</b>.</li></ol>
+        <p class="small muted">¿Usa Chrome en iPhone? Toque el ícono de compartir arriba a la derecha y luego <b>Agregar a pantalla de inicio</b>.</p>
+        <button type="button" class="red" style="width:100%">Entendido</button></div>` : `<div class="sheet-box"><h3>Add to your home screen</h3>
         <ol><li>Tap the <b>Share</b> button <span class="shr" aria-hidden="true">\u2191</span> at the bottom of Safari.</li>
         <li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>
         <p class="small muted">Using Chrome on iPhone? Tap the share icon at the top right, then <b>Add to Home Screen</b>.</p>
@@ -169,5 +221,5 @@
     }
     d.hidden = false;
   }
-  window.Shop = { cardHTML, stampsHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
+  window.Shop = { get lang() { return lang; }, tr, initLang, setLang, applyLang, langSwitch, cardHTML, stampsHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
 })();

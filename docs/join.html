@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798470930">
+<link rel="stylesheet" href="app.css?v=1798471556">
 <style>
 .hero{padding:34px 0 26px}
 .hero p{font-size:18px;opacity:.95;margin-top:10px}
@@ -23,76 +23,89 @@
 <body>
 <header class="band">
   <div class="narrow hero">
-    <h1 id="shop">Rewards</h1>
-    <p>Earn points on every repair and service, get reminders when your car is due, and save on your next visit.</p>
+    <div class="langbar" id="langSw" style="padding-top:0;margin-bottom:10px"></div>
+    <h1 id="shop" data-es="Recompensas">Rewards</h1>
+    <p data-es="Gane puntos en cada reparación y servicio, reciba recordatorios cuando le toque a su carro y ahorre en su próxima visita.">Earn points on every repair and service, get reminders when your car is due, and save on your next visit.</p>
   </div>
   <div class="stripe"></div>
 </header>
 <main class="narrow" style="padding-bottom:50px">
   <div id="setup"></div>
-  <div id="already" hidden class="notice">You already have a card on this phone. <a href="card.html" style="color:#16181d;font-weight:700">Open my card</a></div>
+  <div id="already" hidden class="notice"><span data-es="Ya tiene una tarjeta en este teléfono.">You already have a card on this phone.</span> <a href="card.html" style="color:#16181d;font-weight:700" data-es="Abrir mi tarjeta">Open my card</a></div>
   <div id="body">
     <div class="perks">
-      <div><b id="pBonus">50</b><span>points just for joining</span></div>
-      <div><b id="pRate">1</b><span>point per $1 spent</span></div>
+      <div><b id="pBonus">50</b><span data-es="puntos solo por unirse">points just for joining</span></div>
+      <div><b id="pRate">1</b><span data-es="punto por cada $1">point per $1 spent</span></div>
       <div><b id="pReward">$25</b><span id="pGoal">at 500 points</span></div>
     </div>
-    <h2>Get your card</h2>
-    <p class="muted">Takes 20 seconds. No app to download.</p>
+    <h2 data-es="Obtenga su tarjeta">Get your card</h2>
+    <p class="muted" data-es="Toma 20 segundos. No necesita descargar ninguna app.">Takes 20 seconds. No app to download.</p>
     <form class="form" id="joinForm" style="margin-top:14px" novalidate>
-      <label class="full">Your name<input id="jName" autocomplete="name" required></label>
-      <label class="full">Mobile number<input id="jPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" required></label>
-      <label class="full">Email (optional)<input id="jEmail" type="email" autocomplete="email"></label>
-      <label class="full">Your vehicle (optional)<input id="jCar"></label>
-      <label class="full">Birthday (optional, for a birthday treat)<input id="jBday" type="date"></label>
-      <label class="check full" id="jEmailsWrap"><input type="checkbox" id="jEmails" checked> <span>Email me when my next oil change is due. Unsubscribe anytime.</span></label>
-      <label class="check full"><input type="checkbox" id="jTexts" checked> <span>Text me service reminders and rewards from <span id="shopInline">this shop</span>. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
+      <label class="full"><span data-es="Su nombre">Your name</span><input id="jName" autocomplete="name" required></label>
+      <label class="full"><span data-es="Número de celular">Mobile number</span><input id="jPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567" required></label>
+      <label class="full"><span data-es="Correo electrónico (opcional)">Email (optional)</span><input id="jEmail" type="email" autocomplete="email"></label>
+      <label class="full"><span data-es="Su vehículo (opcional)">Your vehicle (optional)</span><input id="jCar"></label>
+      <label class="full"><span data-es="Cumpleaños (opcional, para un regalo de cumpleaños)">Birthday (optional, for a birthday treat)</span><input id="jBday" type="date"></label>
+      <label class="check full" id="jEmailsWrap"><input type="checkbox" id="jEmails" checked> <span data-es="Envíenme un correo cuando me toque el servicio y con ofertas especiales. Puedo cancelar en cualquier momento.">Email me service reminders and specials. Unsubscribe anytime.</span></label>
+      <label class="check full"><input type="checkbox" id="jTexts" checked> <span data-es-html="Envíenme mensajes de texto con recordatorios y recompensas de <span class=&quot;shopIn&quot;>este taller</span>. Pueden aplicar tarifas de mensajes y datos. Responda STOP para cancelar.">Text me service reminders and rewards from <span class="shopIn">this shop</span>. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>
       <div class="err full" id="jErr" aria-live="polite"></div>
-      <div class="full"><button class="red" type="submit" id="jBtn" style="width:100%">Create my card</button></div>
+      <div class="full"><button class="red" type="submit" id="jBtn" style="width:100%" data-es="Crear mi tarjeta">Create my card</button></div>
     </form>
   </div>
-  <p class="muted small" style="text-align:center;margin-top:28px">Rewards by BayBack</p>
+  <p class="muted small" style="text-align:center;margin-top:28px" data-es="Recompensas por BayBack">Rewards by BayBack</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798470930"></script>
-<script src="lib.js?v=1798470930"></script>
-<script src="extras.js?v=1798470930"></script>
+<script src="config.js?v=1798471556"></script>
+<script src="lib.js?v=1798471556"></script>
+<script src="extras.js?v=1798471556"></script>
 <script>
 {
-const $ = id => document.getElementById(id), { sb } = Shop;
+const $ = id => document.getElementById(id), { sb, tr } = Shop;
+Shop.initLang(); Shop.langSwitch($('langSw'));
 if (window.Extras) Extras.enhanceVehicle(document.getElementById('jCar'));
 const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
 try { if (localStorage.getItem('cardToken')) $('already').hidden = false; } catch (_) {}
-function gone(msg) { $('body').innerHTML = `<div class="panel" style="margin-top:20px"><h2>${Shop.esc(msg)}</h2><p class="muted">Ask the shop for their rewards link or scan the poster at the counter.</p></div>`; }
-if (!sb) { Shop.setupNotice($('setup')); }
-else if (!slug) gone('This link is missing the shop name');
-else sb.rpc('get_shop', { p_slug: slug }).then(({ data, error }) => {
-  if (error || !data || !data.open) return gone('We couldn\u2019t find this shop');
-  try { localStorage.setItem('lastShop', data.slug); } catch (_) {}
-  document.title = 'Join ' + data.name + ' rewards';
-  $('shop').textContent = data.name + ' Rewards';
-  const col = Shop.okColor(data.card_color); document.querySelector('header.band').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
-  if (/^https:\/\//.test(data.logo_url || '')) { const im = document.createElement('img'); im.src = data.logo_url; im.alt = ''; im.className = 'lc-logo'; im.style.cssText = 'width:64px;height:64px;margin-bottom:12px;display:block'; document.querySelector('.hero').prepend(im); }
-  $('shopInline').textContent = data.name;
-  if (data.address) { const a = document.createElement('p'); a.className = 'small'; a.style.marginTop = '10px'; a.innerHTML = Shop.esc(data.address) + ' · <a style="color:#fff;font-weight:600" target="_blank" rel="noopener">Directions</a>'; a.querySelector('a').href = Extras.mapsLink(data.name, data.address); document.querySelector('.hero').appendChild(a); }
+function gone(msg) { $('body').innerHTML = `<div class="panel" style="margin-top:20px"><h2>${Shop.esc(msg)}</h2><p class="muted">${tr('Ask the shop for their rewards link or scan the poster at the counter.', 'Pida al taller su enlace de recompensas o escanee el cartel en el mostrador.')}</p></div>`; }
+let SHOP = null;
+function paint() {
+  const data = SHOP; if (!data) return;
+  document.title = tr('Join ' + data.name + ' rewards', 'Únase a las recompensas de ' + data.name);
+  $('shop').dataset.en = data.name + ' Rewards'; $('shop').dataset.es = 'Recompensas ' + data.name; $('shop').textContent = tr($('shop').dataset.en, $('shop').dataset.es);
+  document.querySelectorAll('.shopIn').forEach(e => e.textContent = data.name);
+  if (!paint.once) {
+    paint.once = true;
+    const col = Shop.okColor(data.card_color); document.querySelector('header.band').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
+    if (/^https:\/\//.test(data.logo_url || '')) { const im = document.createElement('img'); im.src = data.logo_url; im.alt = ''; im.className = 'lc-logo'; im.style.cssText = 'width:64px;height:64px;margin-bottom:12px;display:block'; document.querySelector('.hero h1').before(im); }
+    if (data.address) { const a = document.createElement('p'); a.className = 'small'; a.style.marginTop = '10px'; a.innerHTML = Shop.esc(data.address) + ' · <a style="color:#fff;font-weight:600" target="_blank" rel="noopener" id="dirLink"></a>'; a.querySelector('a').href = Extras.mapsLink(data.name, data.address); document.querySelector('.hero').appendChild(a); }
+  }
+  const dl = $('dirLink'); if (dl) dl.textContent = tr('Directions', 'Cómo llegar');
   $('pBonus').textContent = data.bonus;
   $('pRate').textContent = data.rate;
   const m = data.reward.match(/\$\d+/);
-  $('pReward').textContent = m ? m[0] : 'Free';
-  $('pGoal').textContent = (m ? data.reward.replace(/^\$\d+\s*/, '') : data.reward) + ' at ' + data.goal + ' pts';
+  $('pReward').textContent = m ? m[0] : tr('Free', 'Gratis');
+  $('pGoal').textContent = (m ? data.reward.replace(/^\$\d+\s*/, '') : data.reward) + tr(' at ', ' a los ') + data.goal + ' pts';
+}
+document.addEventListener('bb:lang', paint);
+if (!sb) { Shop.setupNotice($('setup')); }
+else if (!slug) gone(tr('This link is missing the shop name', 'A este enlace le falta el nombre del taller'));
+else sb.rpc('get_shop', { p_slug: slug }).then(({ data, error }) => {
+  if (error || !data || !data.open) return gone(tr('We couldn\u2019t find this shop', 'No encontramos este taller'));
+  try { localStorage.setItem('lastShop', data.slug); } catch (_) {}
+  SHOP = data; paint();
 });
 $('joinForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('jErr').textContent = '';
-  if (!$('jName').value.trim()) return $('jErr').textContent = 'Please enter your name.';
-  if (Shop.digits($('jPhone').value).length < 10) return $('jErr').textContent = 'Please enter a 10-digit phone number.';
+  if (!$('jName').value.trim()) return $('jErr').textContent = tr('Please enter your name.', 'Escriba su nombre.');
+  if (Shop.digits($('jPhone').value).length < 10) return $('jErr').textContent = tr('Please enter a 10-digit phone number.', 'Escriba un número de teléfono de 10 dígitos.');
   if (!sb) return $('jErr').textContent = 'This page isn\u2019t connected yet.';
-  $('jBtn').disabled = true; $('jBtn').textContent = 'Creating your card\u2026';
+  $('jBtn').disabled = true; $('jBtn').textContent = tr('Creating your card\u2026', 'Creando su tarjeta\u2026');
   const { data, error } = await sb.rpc('join_rewards', {
     p_slug: slug, p_name: $('jName').value, p_phone: $('jPhone').value, p_email: $('jEmail').value,
     p_vehicle: $('jCar').value, p_birthday: $('jBday').value || null, p_texts_ok: $('jTexts').checked, p_emails_ok: $('jEmails').checked
   });
-  if (error) { $('jErr').textContent = Shop.friendly(error); $('jBtn').disabled = false; $('jBtn').textContent = 'Create my card'; return; }
+  if (error) { $('jErr').textContent = Shop.friendly(error); $('jBtn').disabled = false; $('jBtn').textContent = tr('Create my card', 'Crear mi tarjeta'); return; }
+  await sb.rpc('set_card_lang', { p_token: data.token, p_lang: Shop.lang });
   try { localStorage.setItem('cardToken', data.token); } catch (_) {}
   location.href = 'card.html?t=' + encodeURIComponent(data.token) + '&new=1';
 });

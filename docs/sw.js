@@ -1,6 +1,6 @@
 // BayBack service worker: makes the app installable and lets it open with a weak signal.
 // Always tries the network first, so updates show up right away.
-const CACHE = 'bayback-v2';
+const CACHE = 'bayback-v3';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())

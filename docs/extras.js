@@ -89,9 +89,9 @@
     wrap.innerHTML = `
       ${opts.vin ? `<div class="veh-vin"><input id="${id}v" placeholder="VIN (optional, fills the rest)" maxlength="17" autocapitalize="characters" spellcheck="false" aria-label="VIN"><button type="button" class="alt" id="${id}vb">Look up</button></div>` : ''}
       <div class="veh-row">
-        <select id="${id}y" aria-label="Year"><option value="">Year</option>${years.map(y => `<option>${y}</option>`).join('')}</select>
-        <input id="${id}m" placeholder="Make" aria-label="Make" autocapitalize="words" spellcheck="false">
-        <input id="${id}d" placeholder="Model" aria-label="Model" autocapitalize="words" spellcheck="false" disabled>
+        <select id="${id}y" aria-label="Year"><option value="">${(window.Shop && Shop.tr ? Shop.tr : (a => a))('Year', 'Año')}</option>${years.map(y => `<option>${y}</option>`).join('')}</select>
+        <input id="${id}m" placeholder="${(window.Shop && Shop.tr ? Shop.tr : (a => a))('Make', 'Marca')}" aria-label="Make" autocapitalize="words" spellcheck="false">
+        <input id="${id}d" placeholder="${(window.Shop && Shop.tr ? Shop.tr : (a => a))('Model', 'Modelo')}" aria-label="Model" autocapitalize="words" spellcheck="false" disabled>
       </div>
       <div class="veh-note small muted" id="${id}n" aria-live="polite"></div>`;
     input.type = 'hidden';
@@ -108,7 +108,7 @@
     function syncModel() {
       const has = M.value.trim().length >= 2;
       D.disabled = !has;
-      D.placeholder = has ? 'Model' : 'Pick a make first';
+      D.placeholder = has ? (window.Shop && Shop.tr ? Shop.tr : (a => a))('Model', 'Modelo') : (window.Shop && Shop.tr ? Shop.tr : (a => a))('Pick a make first', 'Elija la marca primero');
     }
     // Models for the chosen make (and year, if picked). Cached, so reopening is instant.
     const modelOptions = () => {
