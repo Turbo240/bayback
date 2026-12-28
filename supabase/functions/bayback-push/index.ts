@@ -5,7 +5,13 @@
 // No outside libraries: only the Web Crypto built into Deno.
 
 const SB = Deno.env.get('SUPABASE_URL');
-const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+function serverKey() {
+  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (legacy) return legacy;
+  const raw = Deno.env.get('SUPABASE_SECRET_KEYS') || Deno.env.get('SUPABASE_SECRET_KEY') || '';
+  try { const o = JSON.parse(raw); return typeof o === 'string' ? o : Object.values(o)[0]; } catch (_) { return raw; }
+}
+const KEY = typeof Deno !== 'undefined' ? serverKey() : '';
 const CONTACT = 'mailto:ztzehaie.cartech@gmail.com';
 
 const enc = new TextEncoder();
@@ -65,7 +71,7 @@ export async function sendOne(row, vapid, fetchFn = fetch) {
 
 async function rpc(fn, args = {}) {
   const r = await fetch(`${SB}/rest/v1/rpc/${fn}`, {
-    method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+    method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json', ...(String(KEY).startsWith('eyJ') ? { Authorization: `Bearer ${KEY}` } : {}) }, body: JSON.stringify(args),
   });
   if (!r.ok) throw new Error(`${fn}: ${r.status} ${await r.text()}`);
   return r.json();

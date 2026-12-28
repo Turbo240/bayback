@@ -136,9 +136,11 @@ language sql stable security definer set search_path = public as $$
   select json_build_object('public', (select value from bb_settings where key = 'vapid_public'),
                            'private_jwk', (select value::json from bb_settings where key = 'vapid_private'))
 $$;
-create or replace function public.bb_set_vapid(p_public text, p_private jsonb) returns void
+drop function if exists public.bb_set_vapid(text, jsonb);
+create or replace function public.bb_set_vapid(p_public text, p_private jsonb) returns boolean
 language sql security definer set search_path = public as $$
-  insert into bb_settings values ('vapid_public', p_public), ('vapid_private', p_private::text) on conflict (key) do nothing
+  insert into bb_settings values ('vapid_public', p_public), ('vapid_private', p_private::text) on conflict (key) do nothing;
+  select true
 $$;
 create or replace function public.push_claim(p_limit int default 50) returns json
 language sql security definer set search_path = public as $$
@@ -149,7 +151,8 @@ language sql security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object('id', c.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth, 'payload', c.payload)), '[]'::json)
   from c join push_subs s on s.id = c.sub_id
 $$;
-create or replace function public.push_done(p_results jsonb) returns void
+drop function if exists public.push_done(jsonb);
+create or replace function public.push_done(p_results jsonb) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare r jsonb;
 begin
@@ -162,6 +165,7 @@ begin
       delete from push_subs where id = (select sub_id from push_outbox where id = (r->>'id')::bigint);
     end if;
   end loop;
+  return true;
 end $$;
 
 -- Daily job now sends emails and notifications.
