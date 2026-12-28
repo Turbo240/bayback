@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798422203">
+<link rel="stylesheet" href="app.css?v=1798422692">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -58,9 +58,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798422203"></script>
-<script src="lib.js?v=1798422203"></script>
-<script src="extras.js?v=1798422203"></script>
+<script src="config.js?v=1798422692"></script>
+<script src="lib.js?v=1798422692"></script>
+<script src="extras.js?v=1798422692"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -115,7 +115,9 @@ async function load() {
   const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
   const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? h.service + ': ' + h.note : (h.note || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
       ${h.stamps ? `<span class="${h.stamps > 0 ? 'plus' : 'minus'}">${h.stamps > 0 ? '+1 stamp' : h.stamps + ' stamps'}</span>` : `<span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span>`}</li>`).join('');
+  const offers = (c.offers || []).map(o => `<div class="offer"><div class="muted small">Special for you</div><div style="font-weight:800;font-size:19px">${esc(o.title)}</div>${o.body ? `<p style="margin:4px 0;white-space:pre-line">${esc(o.body)}</p>` : ''}${o.code ? `<div class="code">${esc(o.code)}</div>` : ''}<div class="muted small">Show this at the counter${o.expires_on ? ' · good through ' + esc(fmtD(o.expires_on)) : ''}</div></div>`).join('');
   $('info').innerHTML = `
+    ${offers ? `<div class="panel" id="offers"><div class="muted small">Your offers</div>${offers}</div>` : ''}
     <div class="panel"><div class="muted small">Next service</div>
       <div class="big">${c.next_service_date ? esc(fmtD(c.next_service_date)) : 'Not scheduled'}</div>
       <div class="muted">${esc(c.next_service_note || (c.vehicle ? 'for your ' + c.vehicle : ''))}</div>
@@ -127,7 +129,7 @@ async function load() {
       <p>${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. Use your points on any reward below.</p>
       <ul class="rlist" id="rewardList">${tiers.map(t => `<li><span><b>${esc(t.title)}</b><br><span class="muted small">${Number(t.points).toLocaleString()} points</span></span>${t.points <= pts ? '<span class="ok">Ready</span>' : `<span class="muted small">${(t.points - pts).toLocaleString()} to go</span>`}</li>`).join('')}</ul></div>
     ${c.has_email ? `<div class="panel" id="emailPanel"><div class="muted small">Reminder emails</div>
-      <p style="margin:4px 0 10px">${c.emails_ok ? `We'll email you when your next oil change is due.` : `You won't get reminder emails from ${esc(s.name)}.`}</p>
+      <p style="margin:4px 0 10px">${c.emails_ok ? `We'll email you service reminders and specials.` : `You won't get reminder emails from ${esc(s.name)}.`}</p>
       <button class="alt" type="button" id="emailToggle">${c.emails_ok ? 'Stop reminder emails' : 'Turn reminder emails back on'}</button></div>` : ''}
     ${standalone ? '' : `<details class="save panel" ${$('welcome').hidden ? '' : 'open'}><summary>Save this card to your home screen</summary>
       ${isIOS ? '<ol><li>Tap the <b>Share</b> button at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'

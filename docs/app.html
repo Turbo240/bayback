@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798422203">
+<link rel="stylesheet" href="app.css?v=1798422692">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -63,7 +63,7 @@ details.box .form{padding-bottom:16px}
     <div class="who" id="who" hidden><select id="shopPick" hidden aria-label="Switch shop" style="min-height:38px;width:auto;background:rgba(255,255,255,.18);color:#fff;border:0"></select><span id="whoName"></span><button type="button" id="signOut">Sign out</button></div>
   </div>
   <nav class="wrap" id="nav" hidden aria-label="Views">
-    <a href="#desk">Front desk</a><a href="#dashboard">Dashboard</a><a href="#program">Program</a>
+    <a href="#desk">Front desk</a><a href="#dashboard">Dashboard</a><a href="#program">Program</a><a href="#campaigns" class="owner">Campaigns</a>
   </nav>
   <div class="stripe"></div>
 </header>
@@ -152,6 +152,7 @@ details.box .form{padding-bottom:16px}
           <div id="stBox" hidden style="margin:4px 0 12px"><div id="stRow" style="color:var(--red);margin-bottom:6px"></div><div id="stInfo" class="muted"></div>
             <button class="red" id="stampBtn" type="button" style="margin-top:8px" hidden>Use free oil change</button></div>
           <div class="tierbtns" id="tierBtns"></div>
+          <div id="offBox" hidden><h3 style="margin-top:14px">Coupons</h3><div class="tierbtns" id="offBtns"></div></div>
           <div class="row"><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
         </div>
         <details class="box" id="editBox">
@@ -205,6 +206,40 @@ details.box .form{padding-bottom:16px}
       <ul class="due" id="reviews"></ul>
       <h3 style="margin-top:22px">Birthdays this month</h3>
       <ul class="due" id="bdays"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="v-campaigns" class="view">
+  <h2>Campaigns</h2>
+  <p class="muted">Send a special or coupon to a group of customers. It goes by email and phone notification to customers who said yes, and it's saved on their card until it's used or expires.</p>
+  <div class="dash">
+    <form class="form panel" id="campForm">
+      <h3>1. Who gets it</h3>
+      <label class="full">Group<select id="cAud">
+        <option value="all">Everyone</option>
+        <option value="away">Haven't been in for a while</option>
+        <option value="due">Service due in the next 30 days</option>
+        <option value="birthday">Birthdays this month</option>
+        <option value="new">Joined in the last 30 days</option></select></label>
+      <label class="full" id="cDaysL" hidden>Not seen in<select id="cDays"><option value="60">60 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">1 year</option></select></label>
+      <div class="full muted" id="cCount">Counting…</div>
+      <h3 class="full" style="margin-top:8px">2. The offer</h3>
+      <label class="full">Headline<input id="cTitle" maxlength="80" required placeholder="$15 off any oil change this week"></label>
+      <label class="full">Details (optional)<textarea id="cBody" maxlength="400" rows="3" placeholder="Synthetic or conventional. Can't combine with other offers."></textarea></label>
+      <label>Coupon code (optional)<input id="cCode" maxlength="30" placeholder="OIL15" style="text-transform:uppercase"></label>
+      <label>Good through (optional)<input id="cExp" type="date"></label>
+      <div class="full" id="cIdeas"><span class="muted small">Quick ideas:</span> <button type="button" class="chipbtn" data-idea="oil">Oil change special</button> <button type="button" class="chipbtn" data-idea="back">We miss you</button> <button type="button" class="chipbtn" data-idea="bday">Birthday</button> <button type="button" class="chipbtn" data-idea="season">Winter check</button></div>
+      <h3 class="full" style="margin-top:8px">3. Send</h3>
+      <label class="check full"><input type="checkbox" id="cEmail" checked> Email</label>
+      <label class="check full"><input type="checkbox" id="cPush" checked> Phone notification</label>
+      <p class="full muted small">BayBack can send about 250 emails a day. Bigger lists finish over the next mornings automatically. Each shop can send up to 5 campaigns a day.</p>
+      <div class="full"><button type="submit" class="red" id="cSend">Send campaign</button></div>
+    </form>
+    <div class="panel">
+      <h3>Sent campaigns</h3>
+      <ul class="due" id="campList"><li class="muted">Nothing sent yet.</li></ul>
+      <div id="campTexts" hidden><h3 style="margin-top:22px">Text these customers</h3><p class="muted small">They only have a phone number. Each button opens your messages with the offer written.</p><ul class="due" id="campTextList"></ul></div>
     </div>
   </div>
 </section>
@@ -311,9 +346,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798422203"></script>
-<script src="lib.js?v=1798422203"></script>
-<script src="extras.js?v=1798422203"></script>
-<script src="app.js?v=1798422203"></script>
+<script src="config.js?v=1798422692"></script>
+<script src="lib.js?v=1798422692"></script>
+<script src="extras.js?v=1798422692"></script>
+<script src="app.js?v=1798422692"></script>
 </body>
 </html>

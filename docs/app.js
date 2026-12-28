@@ -48,13 +48,14 @@ const smsBtn = (c, body, label = 'Text') => c.phone && c.texts_ok !== false ? `<
 function busy(btn, on, text) { if (!btn) return; if (on) { btn.dataset.t = btn.textContent; btn.textContent = text || 'Saving…'; btn.disabled = true; } else { btn.textContent = btn.dataset.t || btn.textContent; btn.disabled = false; } }
 
 /* ---------- routing ---------- */
-const VIEWS = ['desk', 'dashboard', 'program'];
+const VIEWS = ['desk', 'dashboard', 'program', 'campaigns'];
 let signupMode = false;
 function show(v) {
   ['login', 'newshop', ...VIEWS].forEach(x => $('v-' + x).classList.toggle('on', x === v));
   $('nav').hidden = !shop || !VIEWS.includes(v);
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (v === 'dashboard') renderDash();
+  if (v === 'campaigns') renderCamp();
 }
 function setAuthMode(signup) {
   signupMode = signup;
@@ -206,6 +207,7 @@ async function renderDetail() {
   $('rInfo').textContent = (canUse.length ? `Can use now: ${canUse.map(t => t.title).join(', ')}. ` : '') + (next ? `${(next.points - c.points).toLocaleString()} more points to ${next.title}.` : '');
   $('tierBtns').innerHTML = tl.map(t => `<button type="button" class="${t.points <= c.points ? 'red' : 'alt'}" data-tier="${esc(t.id)}" ${t.points <= c.points ? '' : 'disabled'}>
       <span>Redeem: ${esc(t.title)}</span><small>${Number(t.points).toLocaleString()} points</small></button>`).join('');
+  loadOffers(c);
   $('stBox').hidden = !stampOn();
   if (stampOn()) {
     const st = c.stamps || 0, full = st >= S.stamp_goal;
@@ -610,4 +612,79 @@ else {
     setTimeout(() => start(session), 0);                      // don't call Supabase inside the callback
   });
 }
+
+/* ---------- coupons at the counter ---------- */
+let OFFERS = [];
+const expTxt = d => d ? ' · good through ' + fmtD(d) : '';
+function drawOffers() {
+  $('offBox').hidden = !OFFERS.length;
+  $('offBtns').innerHTML = OFFERS.map(o => `<button type="button" class="red" data-offer="${esc(o.id)}"><span>Use coupon: ${esc(o.title)}</span><small>${o.code ? 'Code ' + esc(o.code) : 'Coupon'}${esc(expTxt(o.expires_on))}</small></button>`).join('');
+}
+async function loadOffers(c) {
+  OFFERS = []; drawOffers();
+  const { data } = await sb.rpc('customer_offers_list', { p_customer: c.id });
+  if (sel === c.id) { OFFERS = data || []; drawOffers(); }
+}
+$('offBtns').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-offer]'); const c = C.get(sel); if (!b || !c) return;
+  const o = OFFERS.find(x => String(x.id) === b.dataset.offer); if (!o) return;
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.querySelector('span').textContent = 'Tap again to use ' + o.title; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.querySelector('span').textContent = 'Use coupon: ' + o.title; } }, 4000); return; }
+  const left = await rpc('use_offer', { p_offer: o.id }, b);
+  if (left) { OFFERS = left; drawOffers(); toast('Coupon used: ' + o.title); }
+});
+
+/* ---------- campaigns ---------- */
+const AUD = { all: 'Everyone', away: 'Not seen in', due: 'Service due soon', birthday: 'Birthdays this month', new: 'New members' };
+const IDEAS = {
+  oil: ['$15 off any oil change', 'Good for the next two weeks. Just show this at the counter.', 'OIL15', 14],
+  back: ["We miss you! 10% off your next visit", "It's been a while. Come back and we'll take 10% off any service.", 'MISSYOU', 30],
+  bday: ['Happy birthday! $20 off any service', 'Our gift to you this month.', 'BDAY20', 31],
+  season: ['Free winter check with any service', 'Battery, tires, wipers and fluids checked free.', 'WINTER', 30]
+};
+let campTimer = 0;
+function campAud() { return $('cAud').value; }
+async function countCamp() {
+  $('cDaysL').hidden = campAud() !== 'away';
+  if (!shop || !isOwner) return;
+  $('cCount').textContent = 'Counting…';
+  const { data, error } = await sb.rpc('campaign_preview', { p_shop: shop.id, p_audience: campAud(), p_days: +$('cDays').value });
+  if (error) { $('cCount').textContent = friendly(error); return; }
+  $('cCount').innerHTML = `<b>${data.total} customer${data.total == 1 ? '' : 's'}</b> in this group: ${data.email} by email, ${data.push} by phone notification${data.text_only ? `, ${data.text_only} you can text yourself` : ''}. Everyone gets it on their card.`;
+}
+['cAud', 'cDays'].forEach(id => $(id).addEventListener('change', countCamp));
+$('cIdeas').addEventListener('click', e => {
+  const b = e.target.closest('[data-idea]'); if (!b) return; const [t, d, code, days] = IDEAS[b.dataset.idea];
+  $('cTitle').value = t; $('cBody').value = d; $('cCode').value = code; $('cExp').value = localDate(new Date(Date.now() + days * 864e5));
+  if (b.dataset.idea === 'back') $('cAud').value = 'away'; if (b.dataset.idea === 'bday') $('cAud').value = 'birthday'; countCamp();
+});
+async function renderCamp() {
+  if (!shop) return;
+  if (!isOwner) { $('campList').innerHTML = '<li class="muted">Only the shop owner can send campaigns.</li>'; return; }
+  countCamp();
+  const { data } = await sb.rpc('campaign_stats', { p_shop: shop.id });
+  const list = data || [];
+  $('campList').innerHTML = list.length ? list.map(k => `<li><span><b>${esc(k.title)}</b>${k.code ? ' · ' + esc(k.code) : ''}<br><span class="muted small">${fmtD(k.created_at)} · ${esc(AUD[k.audience] || k.audience)}${k.audience === 'away' ? ' ' + k.away_days + ' days' : ''}${esc(expTxt(k.expires_on))}</span><br>
+    <span class="small">${k.recipients} customers · ${k.emailed} emailed · ${k.pushed} notified · <b>${k.used} used</b></span></span>
+    <button type="button" class="alt" style="min-height:38px" data-texts="${esc(k.id)}">Texts</button></li>`).join('') : '<li class="muted">Nothing sent yet.</li>';
+}
+$('campList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-texts]'); if (!b) return;
+  const { data: k } = await sb.from('campaigns').select('*').eq('id', b.dataset.texts).single();
+  const { data, error } = await sb.rpc('campaign_text_list', { p_campaign: +b.dataset.texts });
+  if (error) return toast(friendly(error));
+  $('campTexts').hidden = false;
+  $('campTextList').innerHTML = (data || []).length ? data.map(c => `<li><span>${esc(c.name)}<br><span class="muted small">${esc(c.phone)}</span></span>${smsBtn({ ...c, texts_ok: true }, campText(c, k))}</li>`).join('') : '<li class="muted">No one to text. Everyone in this campaign got an email or notification.</li>';
+  $('campTexts').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+const campText = (c, k) => `Hi ${first(c)}, a special from ${S.name}: ${k.title}${k.code ? ' (code ' + k.code + ')' : ''}${k.expires_on ? ', good through ' + fmtD(k.expires_on) : ''}. It's on your card: ${cardUrl(c)}`;
+$('campForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!$('cEmail').checked && !$('cPush').checked && !confirm('No email or notification is picked. Save it only on cards?')) return;
+  const n = await rpc('create_campaign', { p_shop: shop.id, p_title: $('cTitle').value.trim(), p_body: $('cBody').value.trim(), p_code: $('cCode').value.trim(),
+    p_expires: $('cExp').value || null, p_audience: campAud(), p_days: +$('cDays').value, p_email: $('cEmail').checked, p_push: $('cPush').checked }, $('cSend'));
+  if (!n) return;
+  toast(`Sent to ${n.recipients} customers` + (n.recipients ? ` (${n.emailed_now} emails now, ${n.pushed} notifications)` : ''));
+  ['cTitle', 'cBody', 'cCode', 'cExp'].forEach(id => $(id).value = '');
+  renderCamp();
+});
 }
