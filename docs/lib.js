@@ -25,6 +25,8 @@
     card_not_found: 'We couldn\u2019t find that card.',
     bad_email: 'That email doesn\u2019t look right.',
     phone_in_use: 'Another card already uses that phone number. Ask us at the counter.',
+    bad_push_endpoint: 'This browser\u2019s notifications aren\u2019t supported.',
+    bad_push_keys: 'Couldn\u2019t turn on notifications. Please try again.',
     bad_service: 'Pick the service that was done.',
     not_enough_stamps: 'Not enough oil change stamps yet.',
     too_many_tests: 'That\u2019s a lot of test emails. Try again in an hour.',

@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798415600">
+<link rel="stylesheet" href="app.css?v=1798418191">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -36,6 +36,11 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
   <div id="installSlot" style="margin-top:18px"></div>
   <div id="welcome" class="welcome" hidden>You're in! Show this card at the counter so we can add points. Save it to your home screen so it's always one tap away.</div>
   <div class="info" id="info"></div>
+  <div class="panel" id="pushPanel" hidden style="margin-top:14px">
+    <div class="muted small">Phone notifications</div>
+    <p id="pushMsg" style="margin:4px 0 10px">Get a notification when your oil change is due or a reward is ready.</p>
+    <button class="red" type="button" id="pushBtn">Turn on notifications</button>
+  </div>
   <details class="save panel" id="editMe" hidden style="margin-top:14px">
     <summary>Edit my info</summary>
     <form class="form" id="meForm" style="margin-top:12px" novalidate>
@@ -53,9 +58,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798415600"></script>
-<script src="lib.js?v=1798415600"></script>
-<script src="extras.js?v=1798415600"></script>
+<script src="config.js?v=1798418191"></script>
+<script src="lib.js?v=1798418191"></script>
+<script src="extras.js?v=1798418191"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -139,6 +144,47 @@ async function load() {
   if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(location.href); Shop.toast('Link copied'); } catch (_) { Shop.toast(location.href); } };
 }
 if (window.Extras) Extras.enhanceVehicle($('mCar'));
+/* ---------- phone notifications ---------- */
+const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+const b64ToBytes = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), ch => ch.charCodeAt(0)); };
+async function pushSub() { try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (_) { return null; } }
+async function renderPush() {
+  const p = $('pushPanel'), btn = $('pushBtn'), msg = $('pushMsg');
+  if (!token || !sb) return;
+  if (!pushOK) {
+    if (isIOS && !standalone) { p.hidden = false; btn.hidden = true;
+      msg.innerHTML = 'Want a notification when your oil change is due? On iPhone, first save this card to your Home Screen (Share \u2192 Add to Home Screen), then open it from there and turn notifications on.'; }
+    return;
+  }
+  p.hidden = false; btn.hidden = false;
+  const s = await pushSub();
+  if (Notification.permission === 'denied') { msg.textContent = 'Notifications are blocked for this site. You can allow them in your phone\u2019s settings.'; btn.hidden = true; return; }
+  if (s) { msg.textContent = 'Notifications are on. We\u2019ll let you know when your oil change is due or a reward is ready.'; btn.textContent = 'Turn off notifications'; btn.className = 'alt'; btn.dataset.on = '1'; }
+  else { msg.textContent = 'Get a notification when your oil change is due or a reward is ready.'; btn.textContent = 'Turn on notifications'; btn.className = 'red'; btn.dataset.on = ''; }
+}
+$('pushBtn').addEventListener('click', async () => {
+  const btn = $('pushBtn'); btn.disabled = true;
+  try {
+    if (btn.dataset.on) {
+      const s = await pushSub();
+      if (s) { await sb.rpc('remove_push_sub', { p_token: token, p_endpoint: s.endpoint }); await s.unsubscribe(); }
+      Shop.toast('Notifications turned off');
+    } else {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { Shop.toast('Notifications weren\u2019t allowed'); return; }
+      const { data: key, error: ke } = await sb.rpc('get_push_key');
+      if (ke || !key) { Shop.toast('Notifications aren\u2019t available yet. Please try later.'); return; }
+      const reg = await navigator.serviceWorker.ready;
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+      const j = s.toJSON();
+      const { error } = await sb.rpc('save_push_sub', { p_token: token, p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+      if (error) { await s.unsubscribe(); Shop.toast(Shop.friendly(error)); return; }
+      Shop.toast('Notifications are on');
+    }
+  } catch (e) { Shop.toast('Couldn\u2019t change notifications on this phone.'); }
+  finally { btn.disabled = false; renderPush(); }
+});
+renderPush();
 $('meForm').addEventListener('submit', async e => {
   e.preventDefault(); $('mErr').textContent = '';
   if (!$('mName').value.trim()) return $('mErr').textContent = 'Please enter your name.';

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798415600">
+<link rel="stylesheet" href="app.css?v=1798418191">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -232,7 +232,7 @@ details.box .form{padding-bottom:16px}
     <label>Stamp reward<input id="oReward" maxlength="80" placeholder="Free oil change"></label>
     <label>Next oil change due after (months)<input id="oMonths" type="number" min="1" max="24" step="1"></label>
     <p class="full small muted" style="margin:0">Logging an oil change sets the customer's next oil change date automatically.</p>
-    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Email customers automatically when their oil change is due</b> (about a week before, at 9 AM). Only customers who gave an email and didn't opt out. Each email has a "stop these emails" link.</span></label>
+    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Remind customers automatically when their oil change is due</b> (about a week before, at 9 AM) by email, and by phone notification for customers who turned those on in their card. Customers can turn either off anytime.</span></label>
     <label class="full">Offer in the reminder (optional)<input id="oOffer" maxlength="120" placeholder="$10 off if you book this week"></label>
     <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn">Save</button><button class="alt" type="button" id="oTest">Email me a sample</button><span class="small muted" id="oMsg"></span></div>
   </form>
@@ -299,9 +299,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798415600"></script>
-<script src="lib.js?v=1798415600"></script>
-<script src="extras.js?v=1798415600"></script>
-<script src="app.js?v=1798415600"></script>
+<script src="config.js?v=1798418191"></script>
+<script src="lib.js?v=1798418191"></script>
+<script src="extras.js?v=1798418191"></script>
+<script src="app.js?v=1798418191"></script>
 </body>
 </html>
