@@ -577,7 +577,7 @@ alter table public.bb_settings enable row level security;
 revoke all on public.bb_settings from anon, authenticated;
 insert into public.bb_settings values
   ('site_url', 'https://turbo240.github.io/bayback/'),
-  ('sender_email', 'ztzehaie.cartech@gmail.com'),
+  ('sender_email', 'rewards@bayback.app'),
   ('sender_name_suffix', ' via BayBack')
 on conflict (key) do nothing;
 
