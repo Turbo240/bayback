@@ -6,64 +6,133 @@
 <title>Counter poster</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798424659">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=1798433232">
 <style>
 @page{size:letter;margin:0}
-body{background:#e9eaec}
-.sheet{width:8.5in;max-width:100%;aspect-ratio:8.5/11;margin:20px auto;background:#fff;color:#16181d;display:grid;grid-template-rows:auto 1fr auto;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden}
-.head{background:#d7262b;color:#fff;padding:6% 8% 5%;text-align:center}
-.head h1{font-size:clamp(34px,8vw,68px);font-weight:800}
-.head p{font-size:clamp(18px,3.4vw,28px);margin-top:8px}
-.body{display:grid;place-items:center;align-content:center;gap:4%;padding:4% 8%;text-align:center}
-.bigqr{width:min(60%,4.2in);aspect-ratio:1;padding:3%;border:6px solid #16181d;border-radius:18px}
-.bigqr svg{width:100%;height:100%;display:block}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;width:100%;font-size:clamp(14px,2.2vw,19px)}
-.steps b{display:block;font-family:"Barlow Condensed";font-size:clamp(26px,5vw,42px);color:#d7262b;line-height:1}
-.url{font-size:clamp(13px,2vw,17px);color:#5a6372;overflow-wrap:anywhere}
-.bar{padding:14px;text-align:center}
-@media print{body{background:#fff}.sheet{margin:0;box-shadow:none;width:8.5in;height:11in}}
+:root{--c:#d7262b}
+body{background:#e9eaec;color-scheme:light}
+.sheet>*{box-sizing:border-box;width:100%;margin:0}
+.sheet{width:8.5in;height:11in;padding:0;border:0;margin:20px auto;background:#fff;color:#16181d;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:100%;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden;font-family:Barlow,system-ui,sans-serif;transform-origin:top left}
+.phead{background:var(--c);color:#fff;padding:.34in .5in .28in;text-align:center}
+.phead img{width:.95in;height:.95in;object-fit:contain;background:#fff;border-radius:.16in;padding:.07in;display:block;margin:0 auto .14in}
+.phead .kick{font:700 17pt "Barlow Condensed";letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.phead h1{font:800 50pt/1 "Barlow Condensed";margin:.04in 0 .08in}
+.phead p{font-size:16pt;font-weight:500}
+.sheet .stripe{height:.2in}
+.pmain{flex:1;display:grid;grid-template-columns:3.55in 1fr;gap:.38in;padding:.3in .5in .2in;align-items:start;align-content:center}
+.pqrbox{text-align:center}
+.pqr{aspect-ratio:1;border:.07in solid #16181d;border-radius:.2in;padding:.18in;background:#fff}
+.pqr svg{width:100%;height:100%;display:block}
+.scan{font:800 25pt/1.05 "Barlow Condensed";margin-top:.16in}
+.scan small{display:block;font:500 12.5pt Barlow;color:#5a6372;margin-top:.06in}
+.bonus{margin-top:.2in;background:var(--c);color:#fff;border-radius:.16in;padding:.14in .16in;font:700 15pt "Barlow Condensed";letter-spacing:.02em}
+.bonus b{font-size:30pt;display:block;line-height:1}
+h2{font:800 19pt "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin:0 0 .1in}
+.how{font-size:13pt;margin:0 0 .18in;line-height:1.35}
+.how b{font-weight:700}
+.tiers{list-style:none;margin:0;padding:0}
+.tiers li{display:flex;align-items:center;gap:.14in;padding:.07in 0;border-bottom:1.5px dashed #c9cdd3;font-size:14pt;font-weight:600}
+.tiers li:last-child{border-bottom:0}
+.tiers .pts{flex:none;min-width:1.05in;text-align:center;background:#f2f3f5;border-radius:.1in;padding:.05in .08in;font:800 17pt/1 "Barlow Condensed"}
+.tiers .pts small{display:block;font:600 8.5pt Barlow;color:#5a6372;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.stamps{display:flex;gap:.06in;margin:.06in 0 .08in}
+.stamps i{width:.3in;height:.3in;border-radius:50%;border:2.5px solid var(--c);display:block}
+.stamps i:last-child{background:var(--c)}
+.pperks{margin-top:.22in}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:.1in .18in;font-size:12.5pt;line-height:1.3}
+.perks div{display:flex;gap:.08in}
+.perks span.ic{flex:none;width:.26in;height:.26in;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:11pt;font-weight:700}
+.pfoot{padding:.16in .5in .2in;display:flex;justify-content:space-between;align-items:flex-end;gap:.3in;font-size:11.5pt;color:#3c434f;border-top:1px solid #e2e4e8}
+.pfoot b{color:#16181d}
+.pfoot .by{font-size:9.5pt;color:#8a929e;text-align:right;white-space:nowrap}
+.url{font-size:10.5pt;color:#5a6372;margin-top:.1in;overflow-wrap:anywhere}
+.tools{padding:16px 18px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:8.5in;margin:0 auto}
+@media screen and (max-width:860px){.sheetwrap{width:100%;overflow:hidden}}
+@media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none;transform:none!important}.sheetwrap{height:auto!important}}
 </style>
 </head>
 <body>
-<div class="noprint narrow" style="padding:16px 18px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<div class="tools noprint">
   <button class="red" type="button" onclick="print()">Print poster</button>
-  <span class="muted small">Prints on letter paper. Tape it at the counter or the waiting area.</span>
+  <span class="muted small">Letter size. Tape it at the counter, the door or the waiting area.</span>
 </div>
-<div class="sheet">
-  <div class="head"><h1 id="shop">Rewards</h1><p>Earn points on every repair</p></div>
-  <div class="body">
-    <div class="bigqr" id="qr"></div>
-    <div class="steps">
-      <div><b>1</b>Scan with your phone camera</div>
-      <div><b id="bonus">50</b>points just for joining</div>
-      <div><b id="rw">$25</b><span id="rwText">off every 500 points</span></div>
-    </div>
-    <div class="url" id="url"></div>
+<div class="sheetwrap" id="wrap">
+<div class="sheet" id="sheet">
+  <div class="phead">
+    <div class="kick" id="kick">Free rewards program</div>
+    <h1 id="shop">Rewards</h1>
+    <p id="tag">Earn points on every repair. Get rewarded for coming back.</p>
   </div>
-  <div class="stripe" style="height:18px"></div>
+  <div class="stripe"></div>
+  <div class="pmain">
+    <div class="pqrbox">
+      <div class="pqr" id="qr"></div>
+      <div class="scan">Scan to join<small>Use your phone camera. No app to download.</small></div>
+      <div class="bonus"><b id="bonus">50</b>points free when you join</div>
+      <div class="url" id="url"></div>
+    </div>
+    <div>
+      <h2>How it works</h2>
+      <p class="how" id="how"><b>1 point for every $1</b> you spend on repairs and service.</p>
+      <div id="stampBox" hidden>
+        <h2>Oil change club</h2>
+        <div class="stamps" id="stamps"></div>
+        <p class="how" id="stampText"></p>
+      </div>
+      <h2>Your rewards</h2>
+      <ul class="tiers" id="tiers"></ul>
+      <div class="pperks">
+        <h2>Members also get</h2>
+        <div class="perks">
+          <div><span class="ic">✓</span>Reminders when your car is due</div>
+          <div><span class="ic">✓</span>Members-only specials &amp; coupons</div>
+          <div><span class="ic">✓</span>A birthday treat</div>
+          <div><span class="ic">✓</span>Your card on your phone</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pfoot">
+    <div id="addr"></div>
+    <div class="by">Rewards by BayBack</div>
+  </div>
+</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798424659"></script>
-<script src="lib.js?v=1798424659"></script>
+<script src="config.js?v=1798433232"></script>
+<script src="lib.js?v=1798433232"></script>
 <script>
 {
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), esc = Shop.esc;
 const slug = (new URLSearchParams(location.search).get('s') || '').toLowerCase();
 const join = new URL('join.html?s=' + encodeURIComponent(slug), location.href).href;
 $('qr').innerHTML = Shop.qrSvg(join, 8);
 $('url').textContent = join.replace(/^https?:\/\//, '');
+// Fit the letter-size sheet on small screens without changing the printout.
+function fit() { const w = $('wrap').clientWidth, s = Math.min(1, w / 816); $('sheet').style.transform = s < 1 ? `scale(${s})` : ''; $('wrap').style.height = s < 1 ? 1056 * s + 'px' : ''; }
+addEventListener('resize', fit); fit();
 if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }) => {
   if (!s) return;
   document.title = s.name + ' counter poster';
   $('shop').textContent = s.name + ' Rewards';
-  const col = Shop.okColor(s.card_color); document.querySelector('.head').style.background = col; document.querySelectorAll('.steps b').forEach(b => b.style.color = col);
-  if (/^https:\/\//.test(s.logo_url || '')) { const im = document.createElement('img'); im.src = s.logo_url; im.alt = ''; im.style.cssText = 'width:96px;height:96px;object-fit:contain;background:#fff;border-radius:18px;padding:8px;display:block;margin:0 auto 14px'; document.querySelector('.head').prepend(im); }
-  $('bonus').textContent = s.bonus;
-  const m = s.reward.match(/\$\d+/);
-  $('rw').textContent = m ? m[0] : 'Free';
-  $('rwText').textContent = (m ? s.reward.replace(/^\$\d+\s*/, '') : s.reward) + ' every ' + s.goal + ' points';
+  document.documentElement.style.setProperty('--c', Shop.okColor(s.card_color));
+  if (/^https:\/\//.test(s.logo_url || '')) { const im = document.createElement('img'); im.src = s.logo_url; im.alt = ''; document.querySelector('.phead').prepend(im); }
+  $('bonus').textContent = Number(s.bonus).toLocaleString();
+  const rate = Number(s.rate) || 1;
+  $('how').innerHTML = `<b>${rate} point${rate == 1 ? '' : 's'} for every $1</b> you spend on repairs and service. Use your points on any reward below.`;
+  if (s.stamp_on && s.stamp_goal) {
+    $('stampBox').hidden = false;
+    $('stamps').innerHTML = '<i></i>'.repeat(Math.min(12, s.stamp_goal));
+    $('stampText').innerHTML = `Every oil change earns a stamp. Collect <b>${s.stamp_goal}</b> and get <b>${esc(s.stamp_reward)}</b>.`;
+  }
+  const tiers = (s.tiers && s.tiers.length ? s.tiers : [{ points: s.goal, title: s.reward }]).slice(0, s.stamp_on ? 3 : 4);
+  $('tiers').innerHTML = tiers.map(t => `<li><span class="pts">${Number(t.points).toLocaleString()}<small>points</small></span><span>${esc(t.title)}</span></li>`).join('');
+  const bits = [];
+  if (s.address) bits.push(`<b>${esc(s.name)}</b> · ${esc(s.address)}`); else bits.push(`<b>${esc(s.name)}</b>`);
+  if (s.phone) bits.push(esc(s.phone));
+  $('addr').innerHTML = bits.join('<br>');
 });
 }
 </script>
