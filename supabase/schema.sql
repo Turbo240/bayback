@@ -1875,3 +1875,12 @@ revoke execute on function public.bb_auto_defaults(), public.auto_offers(uuid), 
   public.campaign_stats(uuid), public.bb_card_offers(uuid), public.use_offer(bigint) from public, anon, authenticated;
 grant execute on function public.auto_offers(uuid), public.save_auto_offer(uuid,text,boolean,text,text,text,int,boolean,boolean),
   public.create_campaign(uuid,text,text,text,date,text,int,boolean,boolean), public.campaign_stats(uuid), public.use_offer(bigint) to authenticated;
+
+-- BayBack update 012: add the founding plan ($39/month for the first shops).
+do $$ declare c text; begin
+  for c in select conname from pg_constraint where conrelid = 'public.shops'::regclass and contype = 'c'
+           and pg_get_constraintdef(oid) like '%plan%' and pg_get_constraintdef(oid) like '%starter%' loop
+    execute format('alter table public.shops drop constraint %I', c);
+  end loop;
+end $$;
+alter table public.shops add constraint shops_plan_check check (plan in ('trial','founding','starter','pro','comp'));
