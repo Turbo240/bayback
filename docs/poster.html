@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798433232">
+<link rel="stylesheet" href="app.css?v=1798433320">
 <style>
 @page{size:letter;margin:0}
 :root{--c:#d7262b}
@@ -47,7 +47,7 @@ h2{font:800 19pt "Barlow Condensed";text-transform:uppercase;letter-spacing:.06e
 .pfoot b{color:#16181d}
 .pfoot .by{font-size:9.5pt;color:#8a929e;text-align:right;white-space:nowrap}
 .url{font-size:10.5pt;color:#5a6372;margin-top:.1in;overflow-wrap:anywhere}
-.tools{padding:16px 18px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:8.5in;margin:0 auto}
+.tools{position:relative;z-index:2;padding:16px 18px 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;max-width:8.5in;margin:0 auto}
 @media screen and (max-width:860px){.sheetwrap{width:100%;overflow:hidden}}
 @media print{body{background:#fff}.tools{display:none}.sheet{margin:0;box-shadow:none;transform:none!important}.sheetwrap{height:auto!important}}
 </style>
@@ -101,8 +101,8 @@ h2{font:800 19pt "Barlow Condensed";text-transform:uppercase;letter-spacing:.06e
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798433232"></script>
-<script src="lib.js?v=1798433232"></script>
+<script src="config.js?v=1798433320"></script>
+<script src="lib.js?v=1798433320"></script>
 <script>
 {
 const $ = id => document.getElementById(id), esc = Shop.esc;
@@ -111,7 +111,7 @@ const join = new URL('join.html?s=' + encodeURIComponent(slug), location.href).h
 $('qr').innerHTML = Shop.qrSvg(join, 8);
 $('url').textContent = join.replace(/^https?:\/\//, '');
 // Fit the letter-size sheet on small screens without changing the printout.
-function fit() { const w = $('wrap').clientWidth, s = Math.min(1, w / 816); $('sheet').style.transform = s < 1 ? `scale(${s})` : ''; $('wrap').style.height = s < 1 ? 1056 * s + 'px' : ''; }
+function fit() { const w = $('wrap').clientWidth, s = Math.min(1, w / 816); $('sheet').style.transform = s < 1 ? `scale(${s})` : ''; $('sheet').style.margin = s < 1 ? '0' : ''; $('wrap').style.height = s < 1 ? 1056 * s + 'px' : ''; }
 addEventListener('resize', fit); fit();
 if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }) => {
   if (!s) return;
@@ -125,13 +125,13 @@ if (Shop.sb && slug) Shop.sb.rpc('get_shop', { p_slug: slug }).then(({ data: s }
   if (s.stamp_on && s.stamp_goal) {
     $('stampBox').hidden = false;
     $('stamps').innerHTML = '<i></i>'.repeat(Math.min(12, s.stamp_goal));
-    $('stampText').innerHTML = `Every oil change earns a stamp. Collect <b>${s.stamp_goal}</b> and get <b>${esc(s.stamp_reward)}</b>.`;
+    $('stampText').innerHTML = `Every oil change earns a stamp. Collect <b>${s.stamp_goal}</b> and get <b>${esc(String(s.stamp_reward).replace(/^(Free|A|An) /, m => m.toLowerCase()))}</b>.`;
   }
   const tiers = (s.tiers && s.tiers.length ? s.tiers : [{ points: s.goal, title: s.reward }]).slice(0, s.stamp_on ? 3 : 4);
   $('tiers').innerHTML = tiers.map(t => `<li><span class="pts">${Number(t.points).toLocaleString()}<small>points</small></span><span>${esc(t.title)}</span></li>`).join('');
   const bits = [];
   if (s.address) bits.push(`<b>${esc(s.name)}</b> · ${esc(s.address)}`); else bits.push(`<b>${esc(s.name)}</b>`);
-  if (s.phone) bits.push(esc(s.phone));
+  if (s.phone) { const d = Shop.digits(s.phone).replace(/^1(?=\d{10}$)/, ''); bits.push(esc(d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : s.phone)); }
   $('addr').innerHTML = bits.join('<br>');
 });
 }
