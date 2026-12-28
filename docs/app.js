@@ -22,7 +22,8 @@ const SERVICES = ['Oil change','Brakes','Tires','Inspection','Alignment','Batter
 const stampOn = () => !!(S && S.stamp_on);
 const isOilStamp = () => stampOn() && svcPicked() === 'Oil change';
 const svcPicked = () => (document.querySelector('#svcChips input:checked') || {}).value || '';
-let RULES = [];
+let RULES = [], TIERS = [];
+const tiersList = () => (TIERS.length ? TIERS : (S ? [{ id: 0, points: S.reward_goal, title: S.reward_text }] : [])).slice().sort((a, b) => a.points - b.points);
 const ruleFor = svc => RULES.find(r => r.service === svc);
 const addMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + Number(n || 3)); return d; };
 function renderChips() {
@@ -155,15 +156,16 @@ $('signOut').addEventListener('click', async () => { C.clear(); sel = null; loca
 /* ---------- data ---------- */
 async function loadAll() {
   const since = new Date(Date.now() - 30 * DAY).toISOString();
-  const [cs, st, ac, rl] = await Promise.all([
+  const [cs, st, ac, rl, tr] = await Promise.all([
     sb.from('customers').select('*').eq('shop_id', shop.id).order('last_visit_at', { ascending: false }).limit(5000),
     sb.from('shops').select('*').eq('id', shop.id).single(),
     sb.from('activity').select('customer_id,kind,points,amount,created_at').eq('shop_id', shop.id).gte('created_at', since).limit(5000),
-    sb.from('service_rules').select('*').eq('shop_id', shop.id)
+    sb.from('service_rules').select('*').eq('shop_id', shop.id),
+    sb.from('reward_tiers').select('*').eq('shop_id', shop.id).order('points', { ascending: true })
   ]);
   if (cs.error) toast(friendly(cs.error));
   C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
-  S = st.data || S; recent = ac.data || []; RULES = (rl && rl.data) || [];
+  S = st.data || S; recent = ac.data || []; RULES = (rl && rl.data) || []; TIERS = (tr && tr.data) || [];
   histCache.clear();
   applySettings(); loadDesign(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
   if (isOwner) loadTeam();
@@ -191,7 +193,8 @@ async function renderDetail() {
   const c = C.get(sel);
   $('dEmpty').hidden = !!c; $('dBody').hidden = !c;
   if (!c || !S) return;
-  const pct = Math.min(100, c.points / S.reward_goal * 100), seg = SEGS[segOf(c)];
+  const tl0 = tiersList(), tgt = (tl0.find(t => t.points > c.points) || tl0[tl0.length - 1] || { points: S.reward_goal }).points;
+  const pct = Math.min(100, c.points / tgt * 100), seg = SEGS[segOf(c)];
   $('dInfo').innerHTML = `<div class="row" style="justify-content:space-between;align-items:start">
       <div><h2>${esc(c.name)}</h2><div class="muted">${esc(c.vehicle || 'No vehicle')}${c.mileage ? ' · ' + Number(c.mileage).toLocaleString() + ' mi' : ''}</div>
       <div class="muted small">${esc(c.phone || 'No phone')}${c.email ? ' · ' + esc(c.email) : ''} · Card ${esc(c.code)}</div></div>
@@ -199,9 +202,10 @@ async function renderDetail() {
     <div style="margin-top:14px" class="big">${c.points}<span style="font-size:22px;color:var(--soft)"> pts</span></div>
     <div class="meter"><i style="width:${pct}%"></i></div>
     <div class="muted small">${c.visits} visits · ${money(c.spent)} spent · last visit ${fmtD(c.last_visit_at)}${c.next_service_date ? ' · next service ' + esc(fmtD(c.next_service_date)) : ''}</div>`;
-  const ready = c.points >= S.reward_goal;
-  $('rInfo').textContent = ready ? `Ready: ${S.reward_text}. Redeeming uses ${S.reward_goal} points.` : `${S.reward_goal - c.points} more points to earn ${S.reward_text}.`;
-  $('redeemBtn').disabled = !ready;
+  const tl = tiersList(), next = tl.find(t => t.points > c.points), canUse = tl.filter(t => t.points <= c.points);
+  $('rInfo').textContent = (canUse.length ? `Can use now: ${canUse.map(t => t.title).join(', ')}. ` : '') + (next ? `${(next.points - c.points).toLocaleString()} more points to ${next.title}.` : '');
+  $('tierBtns').innerHTML = tl.map(t => `<button type="button" class="${t.points <= c.points ? 'red' : 'alt'}" data-tier="${esc(t.id)}" ${t.points <= c.points ? '' : 'disabled'}>
+      <span>Redeem: ${esc(t.title)}</span><small>${Number(t.points).toLocaleString()} points</small></button>`).join('');
   $('stBox').hidden = !stampOn();
   if (stampOn()) {
     const st = c.stamps || 0, full = st >= S.stamp_goal;
@@ -281,10 +285,12 @@ $('svcForm').addEventListener('submit', async e => {
   if (error) return toast(friendly(error));
   upsert(data); toast('Next service saved');
 });
-$('redeemBtn').addEventListener('click', async () => {
-  const c = C.get(sel); if (!c) return;
-  const n = await rpc('redeem_reward', { p_customer: c.id }, $('redeemBtn'));
-  if (n) { upsert(n); toast('Reward redeemed: ' + S.reward_text); }
+$('tierBtns').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-tier]'); const c = C.get(sel); if (!b || !c) return;
+  const t = tiersList().find(x => String(x.id) === b.dataset.tier); if (!t) return;
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.querySelector('span').textContent = 'Tap again to use ' + t.title; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.querySelector('span').textContent = 'Redeem: ' + t.title; } }, 4000); return; }
+  const n = await rpc('redeem_tier', { p_customer: c.id, p_tier: t.id }, b);
+  if (n) { upsert(n); toast('Redeemed: ' + t.title); }
 });
 $('stampBtn').addEventListener('click', async () => {
   const c = C.get(sel); if (!c) return;
@@ -389,7 +395,7 @@ function applySettings() {
   $('feedbackLink').href = 'mailto:' + fe + '?subject=' + encodeURIComponent('BayBack feedback from ' + S.name);
   $('feedbackEmail').textContent = fe;
   $('posterLink').href = 'poster.html?s=' + encodeURIComponent(S.slug);
-  const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address', pBook: 'booking_url' };
+  const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pBonus: 'signup_bonus', pPhone: 'phone', pAddr: 'address', pBook: 'booking_url' };
   for (const id in map) { if (document.activeElement !== $(id)) $(id).value = S[map[id]] ?? ''; $(id).disabled = !isOwner; }
   $('pBtn').hidden = !isOwner;
   $('findOnMaps').href = Extras.mapsLink(S.name, S.address);
@@ -398,6 +404,7 @@ function applySettings() {
     $('oStamp').checked = !!S.stamp_on; $('oGoal').value = S.stamp_goal ?? 5; $('oReward').value = S.stamp_reward || 'Free oil change';
     $('oRemind').checked = !!S.reminders_on; $('oOffer').value = S.reminder_offer || '';
     renderRules();
+    if (!document.activeElement?.closest?.('#tiers')) renderTiers();
   }
   $('oilForm').querySelectorAll('input').forEach(i => i.disabled = !isOwner); $('oBtn').hidden = !isOwner; $('oTest').hidden = !isOwner;
   updateEarnForm();
@@ -407,15 +414,52 @@ $('progForm').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('pBtn');
   if ($('pReview').value.trim() && !Extras.safeHttps($('pReview').value.trim())) return toast('The review link should start with https://');
   if ($('pBook').value.trim() && !Extras.safeHttps($('pBook').value.trim())) return toast('The booking link should start with https://');
+  const tierRows = readTiers(); if (!tierRows) return;
   busy(btn, true);
   const { data, error } = await sb.from('shops').update({
-    name: $('pShop').value.trim(), code_prefix: ($('pPrefix').value.trim().toUpperCase() || 'BB'), points_per_dollar: Number($('pRate').value), reward_goal: Math.round(Number($('pGoal').value)),
-    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim(), review_url: Extras.safeHttps($('pReview').value.trim()), booking_url: Extras.safeHttps($('pBook').value.trim())
+    name: $('pShop').value.trim(), code_prefix: ($('pPrefix').value.trim().toUpperCase() || 'BB'), points_per_dollar: Number($('pRate').value),
+    signup_bonus: Math.round(Number($('pBonus').value)), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim(), review_url: Extras.safeHttps($('pReview').value.trim()), booking_url: Extras.safeHttps($('pBook').value.trim())
   }).eq('id', shop.id).select().single();
+  if (error) { busy(btn, false); return toast(friendly(error)); }
+  try { await saveTiers(tierRows); } catch (err) { busy(btn, false); return toast(friendly(err)); }
+  const fresh = await sb.from('shops').select('*').eq('id', shop.id).single();
   busy(btn, false);
-  if (error) return toast(friendly(error));
-  S = data; shop.name = data.name; applySettings(); renderDetail(); renderGetStarted(); toast('Program saved');
+  S = fresh.data || data; shop.name = S.name; applySettings(); renderDetail(); renderGetStarted(); toast('Program saved');
 });
+function renderTiers() {
+  const tl = tiersList();
+  $('tiers').innerHTML = tl.map(t => tierRow(t)).join('');
+  $('addTier').hidden = !isOwner;
+}
+const tierRow = t => `<div class="tier" data-id="${esc(t.id || '')}">
+    <input class="tPts" type="number" min="1" step="1" value="${esc(t.points || '')}" placeholder="Points" aria-label="Points" ${isOwner ? '' : 'disabled'}>
+    <input class="tTitle" maxlength="80" value="${esc(t.title || '')}" placeholder="Reward, e.g. Free oil change" aria-label="Reward" ${isOwner ? '' : 'disabled'}>
+    ${isOwner ? '<button type="button" class="alt tDel" aria-label="Remove this reward">✕</button>' : ''}</div>`;
+$('addTier').addEventListener('click', () => { $('tiers').insertAdjacentHTML('beforeend', tierRow({})); $('tiers').lastElementChild.querySelector('.tPts').focus(); });
+$('tiers').addEventListener('click', e => {
+  if (!e.target.classList.contains('tDel')) return;
+  if ($('tiers').children.length <= 1) return toast('Keep at least one reward');
+  e.target.closest('.tier').remove();
+});
+function readTiers() {
+  const rows = [...document.querySelectorAll('#tiers .tier')].map(el => ({ id: el.dataset.id ? Number(el.dataset.id) : null, points: Math.round(Number(el.querySelector('.tPts').value)), title: el.querySelector('.tTitle').value.trim() }))
+    .filter(r => r.points || r.title);
+  if (!rows.length) { toast('Add at least one reward'); return null; }
+  if (rows.some(r => !(r.points >= 1) || !r.title)) { toast('Each reward needs points and a description'); return null; }
+  return rows;
+}
+async function saveTiers(rows) {
+  const keep = new Set(rows.filter(r => r.id).map(r => r.id));
+  for (const r of rows) {
+    if (!r.id) { const { error } = await sb.from('reward_tiers').insert({ shop_id: shop.id, points: r.points, title: r.title }); if (error) throw error; continue; }
+    const old = TIERS.find(t => t.id === r.id);
+    if (old && old.points === r.points && old.title === r.title) continue;
+    const { error } = await sb.from('reward_tiers').update({ points: r.points, title: r.title }).eq('id', r.id); if (error) throw error;
+  }
+  for (const t of TIERS) if (t.id && !keep.has(t.id)) { const { error } = await sb.from('reward_tiers').delete().eq('id', t.id); if (error) throw error; }
+  const { data } = await sb.from('reward_tiers').select('*').eq('shop_id', shop.id).order('points', { ascending: true });
+  TIERS = data || TIERS;
+}
 const RULE_ORDER = ['Oil change','Inspection','Tires','Brakes','Alignment','Battery','A/C','Transmission'];
 const RULE_NAME = { 'Tires': 'Tire rotation', 'Brakes': 'Brake check', 'Alignment': 'Alignment check', 'Battery': 'Battery check', 'A/C': 'A/C service', 'Transmission': 'Transmission service' };
 function renderRules() {

@@ -98,7 +98,8 @@
       <div class="mid"><div><div class="pnum">${pts}</div><div class="lc-sub">points</div></div><div class="qr">${d.qr || ''}</div></div>
       <div class="lc-foot"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span>${esc(d.name)}</span><span>${esc(d.code)}</span></div>
         <div class="meter"><i style="width:${Math.min(100, pts / goal * 100)}%"></i></div>
-        <div class="lc-note">${left ? left + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div>
+        <div class="lc-note">${left ? left.toLocaleString() + ' points to ' + esc(d.reward) : 'Reward ready: ' + esc(d.reward) + '. Mention it at the counter!'}</div>
+        ${d.ready && left ? `<div class="lc-note"><b>Ready now:</b> ${esc(d.ready)}</div>` : ''}
         ${d.stampGoal ? `<div class="lc-stamps"><span class="lc-note">Oil changes</span>${stampsHTML(d.stamps, d.stampGoal)}</div>
         <div class="lc-note">${(Number(d.stamps) || 0) >= d.stampGoal ? esc(d.stampReward) + ' ready! Mention it at the counter.' : (d.stampGoal - (Number(d.stamps) || 0)) + ' more to ' + esc(d.stampReward).replace(/^./, m => m.toLowerCase())}</div>` : ''}</div>
       <div class="stripe"></div></div>`;

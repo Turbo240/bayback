@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798421624">
+<link rel="stylesheet" href="app.css?v=1798422203">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:22px 0 70px}
@@ -58,9 +58,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798421624"></script>
-<script src="lib.js?v=1798421624"></script>
-<script src="extras.js?v=1798421624"></script>
+<script src="config.js?v=1798422203"></script>
+<script src="lib.js?v=1798422203"></script>
+<script src="extras.js?v=1798422203"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD } = Shop;
@@ -107,8 +107,10 @@ async function load() {
   document.title = s.name + ' rewards card';
   setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
+  const tiers = (s.tiers && s.tiers.length ? s.tiers : [{ points: s.goal, title: s.reward }]).slice().sort((a, b) => a.points - b.points);
+  const nextT = tiers.find(t => t.points > pts), topT = tiers[tiers.length - 1], readyT = tiers.filter(t => t.points <= pts).pop();
   $('cardBox').innerHTML = Shop.cardHTML({ shop: s.name, logo: s.logo_url, theme: s.card_theme, color: s.card_color,
-    name: c.name, code: c.code, points: pts, goal: s.goal, reward: s.reward, qr: Shop.qrSvg(c.code),
+    name: c.name, code: c.code, points: pts, goal: (nextT || topT).points, reward: (nextT || topT).title, ready: readyT && nextT ? readyT.title : '', qr: Shop.qrSvg(c.code),
     stamps: c.stamps, stampGoal: s.stamp_on ? s.stamp_goal : 0, stampReward: s.stamp_reward });
   const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
   const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? h.service + ': ' + h.note : (h.note || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
@@ -122,7 +124,8 @@ async function load() {
       ${s.address ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(Extras.mapsLink(s.name, s.address))}">Directions</a>` : ''}</div></div>
     ${Extras.safeHttps(s.review_url) ? `<div class="panel"><div class="muted small">Happy with your service?</div><p style="margin:4px 0 10px">A quick Google review helps ${esc(s.name)} a lot.</p><a class="btn red" target="_blank" rel="noopener" href="${esc(Extras.safeHttps(s.review_url))}">Leave us a Google review</a></div>` : ''}
     <div class="panel"><div class="muted small">How it works</div>
-      <p>${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. <b>${esc(s.reward)}</b> every ${s.goal} points.</p></div>
+      <p>${s.stamp_on ? `<b>Every oil change earns a stamp.</b> Collect ${s.stamp_goal} to earn <b>${esc(s.stamp_reward)}</b>. ` : ''}<b>${esc(s.rate)} point${s.rate == 1 ? '' : 's'} for every $1</b> on ${s.stamp_on ? 'other ' : ''}repairs and service. Use your points on any reward below.</p>
+      <ul class="rlist" id="rewardList">${tiers.map(t => `<li><span><b>${esc(t.title)}</b><br><span class="muted small">${Number(t.points).toLocaleString()} points</span></span>${t.points <= pts ? '<span class="ok">Ready</span>' : `<span class="muted small">${(t.points - pts).toLocaleString()} to go</span>`}</li>`).join('')}</ul></div>
     ${c.has_email ? `<div class="panel" id="emailPanel"><div class="muted small">Reminder emails</div>
       <p style="margin:4px 0 10px">${c.emails_ok ? `We'll email you when your next oil change is due.` : `You won't get reminder emails from ${esc(s.name)}.`}</p>
       <button class="alt" type="button" id="emailToggle">${c.emails_ok ? 'Stop reminder emails' : 'Turn reminder emails back on'}</button></div>` : ''}

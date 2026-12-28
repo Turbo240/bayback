@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798421624">
+<link rel="stylesheet" href="app.css?v=1798422203">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -151,7 +151,8 @@ details.box .form{padding-bottom:16px}
           <div id="rInfo" class="muted"></div>
           <div id="stBox" hidden style="margin:4px 0 12px"><div id="stRow" style="color:var(--red);margin-bottom:6px"></div><div id="stInfo" class="muted"></div>
             <button class="red" id="stampBtn" type="button" style="margin-top:8px" hidden>Use free oil change</button></div>
-          <div class="row"><button class="red" id="redeemBtn" type="button">Redeem reward</button><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
+          <div class="tierbtns" id="tierBtns"></div>
+          <div class="row"><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
         </div>
         <details class="box" id="editBox">
           <summary>Edit contact details</summary>
@@ -215,9 +216,13 @@ details.box .form{padding-bottom:16px}
     <label class="full">Shop name<input id="pShop" required></label>
     <label>Card code letters<input id="pPrefix" maxlength="3" pattern="[A-Za-z]{2,3}" style="text-transform:uppercase"></label>
     <label>Points per $1<input id="pRate" type="number" min="0.1" step="0.1" required></label>
-    <label>Points for a reward<input id="pGoal" type="number" min="1" step="1" required></label>
     <label>Sign-up bonus<input id="pBonus" type="number" min="0" step="1" required></label>
-    <label class="full">Reward<input id="pReward" required></label>
+    <div class="full">
+      <div class="small" style="font-weight:600;margin-bottom:4px">Rewards customers can choose</div>
+      <p class="small muted" style="margin:0 0 8px">Add as many as you like, e.g. 500 points = $25 off, 5,000 = free oil change, 10,000 = $100 off a $1,000 repair. Customers pick which one to use.</p>
+      <div id="tiers" class="tiers"></div>
+      <button type="button" class="alt" id="addTier" style="margin-top:8px">+ Add a reward</button>
+    </div>
     <label>Shop phone<input id="pPhone" type="tel"></label>
     <label class="full">Shop address<input id="pAddr" placeholder="Start typing your street address"></label>
     <label class="full">Google review link
@@ -306,9 +311,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798421624"></script>
-<script src="lib.js?v=1798421624"></script>
-<script src="extras.js?v=1798421624"></script>
-<script src="app.js?v=1798421624"></script>
+<script src="config.js?v=1798422203"></script>
+<script src="lib.js?v=1798422203"></script>
+<script src="extras.js?v=1798422203"></script>
+<script src="app.js?v=1798422203"></script>
 </body>
 </html>

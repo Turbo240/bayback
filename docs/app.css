@@ -181,3 +181,17 @@ label>input,label>select,label>textarea{margin-top:4px}
 .rule.off .rmon,.rule.off .rmsg{display:none}
 
 .check input[type=checkbox]{flex:0 0 22px;width:22px;height:22px;min-height:0}
+
+/* Reward menu */
+.tiers{display:grid;gap:8px}
+.tier{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center}
+.tier input{min-height:44px}
+.tier .tPts{text-align:right}
+.tier button{min-height:44px;padding:0 12px}
+.tierbtns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tierbtns button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:8px 14px;min-height:52px}
+.tierbtns button small{font-weight:500;opacity:.85}
+.rlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.rlist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rlist li:last-child{border-bottom:0}
+.rlist .ok{color:var(--ok);font-weight:700}
