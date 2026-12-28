@@ -168,3 +168,16 @@ label>input,label>select,label>textarea{margin-top:4px}
 .svc-chips input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .svc-chips input:focus-visible+span{outline:3px solid var(--hz);outline-offset:2px}
 .svc-chips .oil span{border-color:var(--red)}
+
+/* Service reminder rules */
+.rules{display:grid;gap:8px}
+.rule{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.rule.off{opacity:.7}
+.rule .rname{display:flex;align-items:center;gap:8px;font-weight:600;margin:0}
+.rule .rmon{display:flex;align-items:center;gap:6px;font-size:14px;margin:0;white-space:nowrap}
+.rule .rmon input{width:70px;min-height:40px}
+.rule .rmsg{grid-column:1/-1;margin:0}
+.rule .rmsg input{min-height:40px;font-size:14px}
+.rule.off .rmon,.rule.off .rmsg{display:none}
+
+.check input[type=checkbox]{flex:0 0 22px;width:22px;height:22px;min-height:0}

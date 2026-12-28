@@ -22,6 +22,8 @@ const SERVICES = ['Oil change','Brakes','Tires','Inspection','Alignment','Batter
 const stampOn = () => !!(S && S.stamp_on);
 const isOilStamp = () => stampOn() && svcPicked() === 'Oil change';
 const svcPicked = () => (document.querySelector('#svcChips input:checked') || {}).value || '';
+let RULES = [];
+const ruleFor = svc => RULES.find(r => r.service === svc);
 const addMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + Number(n || 3)); return d; };
 function renderChips() {
   $('svcChips').innerHTML = SERVICES.map(s => `<label class="${s === 'Oil change' ? 'oil' : ''}"><input type="radio" name="svc" value="${esc(s)}"><span>${esc(s)}</span></label>`).join('');
@@ -33,7 +35,8 @@ function updateEarnForm() {
   $('eAmt').required = !oil && !!svc;
   $('eBtn').textContent = !svc ? 'Pick a service' : oil ? 'Add oil change stamp' : 'Add points';
   $('eBtn').disabled = !svc;
-  $('eHint').textContent = svc === 'Oil change' && S ? 'Next oil change will be set for ' + fmtD(localDate(addMonths(S.oil_months))) + '.' : '';
+  const rr = ruleFor(svc);
+  $('eHint').textContent = rr && rr.remind && S ? 'Next ' + svc.toLowerCase().replace('tires', 'tire rotation') + ' reminder will be set for ' + fmtD(localDate(addMonths(rr.months))) + '.' : '';
 }
 $('svcChips').addEventListener('change', updateEarnForm);
 const textReward = c => `Hi ${first(c)}, good news from ${S.name}: you've earned ${S.reward_text}! Mention it on your next visit. Your card: ${cardUrl(c)}`;
@@ -152,14 +155,15 @@ $('signOut').addEventListener('click', async () => { C.clear(); sel = null; loca
 /* ---------- data ---------- */
 async function loadAll() {
   const since = new Date(Date.now() - 30 * DAY).toISOString();
-  const [cs, st, ac] = await Promise.all([
+  const [cs, st, ac, rl] = await Promise.all([
     sb.from('customers').select('*').eq('shop_id', shop.id).order('last_visit_at', { ascending: false }).limit(5000),
     sb.from('shops').select('*').eq('id', shop.id).single(),
-    sb.from('activity').select('customer_id,kind,points,amount,created_at').eq('shop_id', shop.id).gte('created_at', since).limit(5000)
+    sb.from('activity').select('customer_id,kind,points,amount,created_at').eq('shop_id', shop.id).gte('created_at', since).limit(5000),
+    sb.from('service_rules').select('*').eq('shop_id', shop.id)
   ]);
   if (cs.error) toast(friendly(cs.error));
   C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
-  S = st.data || S; recent = ac.data || [];
+  S = st.data || S; recent = ac.data || []; RULES = (rl && rl.data) || [];
   histCache.clear();
   applySettings(); loadDesign(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
   if (isOwner) loadTeam();
@@ -392,7 +396,8 @@ function applySettings() {
   $('copyJoin').onclick = async () => { try { await navigator.clipboard.writeText(joinUrl(S.slug)); toast('Link copied'); } catch (_) { toast(joinUrl(S.slug)); } };
   if (document.activeElement?.closest?.('#oilForm') == null) {
     $('oStamp').checked = !!S.stamp_on; $('oGoal').value = S.stamp_goal ?? 5; $('oReward').value = S.stamp_reward || 'Free oil change';
-    $('oMonths').value = S.oil_months ?? 3; $('oRemind').checked = !!S.reminders_on; $('oOffer').value = S.reminder_offer || '';
+    $('oRemind').checked = !!S.reminders_on; $('oOffer').value = S.reminder_offer || '';
+    renderRules();
   }
   $('oilForm').querySelectorAll('input').forEach(i => i.disabled = !isOwner); $('oBtn').hidden = !isOwner; $('oTest').hidden = !isOwner;
   updateEarnForm();
@@ -411,18 +416,42 @@ $('progForm').addEventListener('submit', async e => {
   if (error) return toast(friendly(error));
   S = data; shop.name = data.name; applySettings(); renderDetail(); renderGetStarted(); toast('Program saved');
 });
+const RULE_ORDER = ['Oil change','Inspection','Tires','Brakes','Alignment','Battery','A/C','Transmission'];
+const RULE_NAME = { 'Tires': 'Tire rotation', 'Brakes': 'Brake check', 'Alignment': 'Alignment check', 'Battery': 'Battery check', 'A/C': 'A/C service', 'Transmission': 'Transmission service' };
+function renderRules() {
+  const rows = RULE_ORDER.map(s => ruleFor(s) || { service: s, remind: false, months: 6, message: '' });
+  $('rules').innerHTML = rows.map(r => `<div class="rule${r.remind ? '' : ' off'}" data-svc="${esc(r.service)}">
+      <label class="rname"><input type="checkbox" class="rOn" ${r.remind ? 'checked' : ''} ${isOwner ? '' : 'disabled'}> ${esc(RULE_NAME[r.service] || r.service)}</label>
+      <label class="rmon">every <input type="number" class="rMonths" min="1" max="60" step="1" value="${esc(r.months)}" ${isOwner ? '' : 'disabled'}> months</label>
+      <label class="rmsg"><input class="rMsg" maxlength="200" placeholder="Custom message (optional)" value="${esc(r.message || '')}" ${isOwner ? '' : 'disabled'}></label></div>`).join('');
+  $('oTestSvc').innerHTML = RULE_ORDER.map(s => `<option value="${esc(s)}">${esc(RULE_NAME[s] || s)}</option>`).join('');
+}
+$('rules').addEventListener('change', e => { if (e.target.classList.contains('rOn')) e.target.closest('.rule').classList.toggle('off', !e.target.checked); });
+async function saveRules() {
+  const out = [];
+  for (const el of document.querySelectorAll('#rules .rule')) {
+    const v = { remind: el.querySelector('.rOn').checked, months: Math.min(60, Math.max(1, Math.round(Number(el.querySelector('.rMonths').value) || 6))), message: el.querySelector('.rMsg').value.trim().slice(0, 200) };
+    const old = ruleFor(el.dataset.svc);
+    if (old && old.remind === v.remind && old.months === v.months && (old.message || '') === v.message) { out.push(old); continue; }
+    const { data, error } = await sb.from('service_rules').update(v).eq('shop_id', shop.id).eq('service', el.dataset.svc).select().single();
+    if (error) throw error;
+    out.push(data);
+  }
+  RULES = out;
+}
 $('oilForm').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('oBtn'); busy(btn, true);
   const { data, error } = await sb.from('shops').update({
     stamp_on: $('oStamp').checked, stamp_goal: Math.round(Number($('oGoal').value) || 5), stamp_reward: $('oReward').value.trim() || 'Free oil change',
-    oil_months: Math.round(Number($('oMonths').value) || 3), reminders_on: $('oRemind').checked, reminder_offer: $('oOffer').value.trim()
+    reminders_on: $('oRemind').checked, reminder_offer: $('oOffer').value.trim()
   }).eq('id', shop.id).select().single();
+  if (error) { busy(btn, false); return toast(friendly(error)); }
+  try { await saveRules(); } catch (err) { busy(btn, false); return toast(friendly(err)); }
   busy(btn, false);
-  if (error) return toast(friendly(error));
-  S = data; applySettings(); renderDetail(); toast(data.reminders_on ? 'Saved. Reminder emails are on.' : 'Saved');
+  S = data; applySettings(); renderDetail(); updateEarnForm(); toast(data.reminders_on ? 'Saved. Reminders are on.' : 'Saved');
 });
 $('oTest').addEventListener('click', async () => {
-  const to = await rpc('send_test_reminder', { p_shop: shop.id }, $('oTest'));
+  const to = await rpc('send_test_reminder', { p_shop: shop.id, p_service: $('oTestSvc').value || 'Oil change' }, $('oTest'));
   if (to) { $('oMsg').textContent = 'Sent to ' + to + '. Check spam too.'; toast('Sample sent to ' + to); }
 });
 async function loadTeam() {

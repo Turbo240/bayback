@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798419989">
+<link rel="stylesheet" href="app.css?v=1798420898">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -229,15 +229,19 @@ details.box .form{padding-bottom:16px}
     <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
   </form>
   <form class="form panel" id="oilForm" style="max-width:760px;margin-top:20px">
-    <h3 class="full">Oil changes &amp; reminders</h3>
+    <h3 class="full">Oil change stamps &amp; service reminders</h3>
     <label class="check full"><input type="checkbox" id="oStamp"> <span><b>Oil changes earn stamps</b> instead of points (like a punch card). Other services keep earning points.</span></label>
     <label>Oil changes to earn the reward<input id="oGoal" type="number" min="2" max="20" step="1"></label>
     <label>Stamp reward<input id="oReward" maxlength="80" placeholder="Free oil change"></label>
-    <label>Next oil change due after (months)<input id="oMonths" type="number" min="1" max="24" step="1"></label>
-    <p class="full small muted" style="margin:0">Logging an oil change sets the customer's next oil change date automatically.</p>
-    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Remind customers automatically when their oil change is due</b> (about a week before, at 9 AM) by email, and by phone notification for customers who turned those on in their card. Customers can turn either off anytime.</span></label>
-    <label class="full">Offer in the reminder (optional)<input id="oOffer" maxlength="120" placeholder="$10 off if you book this week"></label>
-    <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn">Save</button><button class="alt" type="button" id="oTest">Email me a sample</button><span class="small muted" id="oMsg"></span></div>
+    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Send reminders automatically</b> (about a week before each due date, at 9 AM) by email, and by phone notification for customers who turned those on in their card. Customers can turn either off anytime.</span></label>
+    <div class="full">
+      <div class="small" style="font-weight:600;margin-bottom:4px">Which services get a reminder</div>
+      <p class="small muted" style="margin:0 0 8px">When staff log one of these services, the customer's next one is scheduled automatically.</p>
+      <div id="rules" class="rules"></div>
+    </div>
+    <label class="full">Offer in every reminder (optional)<input id="oOffer" maxlength="120" placeholder="$10 off if you book this week"></label>
+    <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn">Save</button>
+      <select id="oTestSvc" aria-label="Sample for which service" style="width:auto;min-height:44px"></select><button class="alt" type="button" id="oTest">Email me a sample</button><span class="small muted" id="oMsg"></span></div>
   </form>
   <div class="panel owner" id="designBox" hidden style="max-width:980px;margin-top:20px">
     <h3>Card design</h3>
@@ -302,9 +306,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798419989"></script>
-<script src="lib.js?v=1798419989"></script>
-<script src="extras.js?v=1798419989"></script>
-<script src="app.js?v=1798419989"></script>
+<script src="config.js?v=1798420898"></script>
+<script src="lib.js?v=1798420898"></script>
+<script src="extras.js?v=1798420898"></script>
+<script src="app.js?v=1798420898"></script>
 </body>
 </html>
