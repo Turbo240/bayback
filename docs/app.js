@@ -15,7 +15,7 @@ const daysSince = c => Math.floor((Date.now() - new Date(c.last_visit_at || c.jo
 const segOf = c => { const d = daysSince(c); return d <= 60 ? 0 : d <= 120 ? 1 : d <= 240 ? 2 : 3; };
 const first = c => (c.name || '').trim().split(/\s+/)[0];
 const cardUrl = c => new URL('card.html?t=' + c.card_token, location.href).href;
-const shopPhone = () => S && S.phone ? ' or call ' + S.phone : '';
+const shopPhone = () => (S && S.booking_url ? ', book online at ' + S.booking_url : '') + (S && S.phone ? ' or call ' + S.phone : '');
 const textDue = c => `Hi ${first(c)}, it's ${S.name}. Your ${c.vehicle || 'vehicle'} is due${c.next_service_note ? ' for ' + c.next_service_note.replace(/^./, m => m.toLowerCase()) : ' for service'}${c.next_service_date ? ' on ' + fmtD(c.next_service_date) : ''}. You have ${c.points} reward points. Reply to book${shopPhone()}.`;
 const textBack = c => `Hi ${first(c)}, it's ${S.name}. We haven't seen your ${c.vehicle || 'car'} in a while. You have ${c.points} reward points waiting. Reply to book${shopPhone()}.`;
 const SERVICES = ['Oil change','Brakes','Tires','Inspection','Alignment','Battery','Diagnostics','A/C','Engine','Transmission','Other'];
@@ -385,7 +385,7 @@ function applySettings() {
   $('feedbackLink').href = 'mailto:' + fe + '?subject=' + encodeURIComponent('BayBack feedback from ' + S.name);
   $('feedbackEmail').textContent = fe;
   $('posterLink').href = 'poster.html?s=' + encodeURIComponent(S.slug);
-  const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address' };
+  const map = { pReview: 'review_url', pShop: 'name', pPrefix: 'code_prefix', pRate: 'points_per_dollar', pGoal: 'reward_goal', pBonus: 'signup_bonus', pReward: 'reward_text', pPhone: 'phone', pAddr: 'address', pBook: 'booking_url' };
   for (const id in map) { if (document.activeElement !== $(id)) $(id).value = S[map[id]] ?? ''; $(id).disabled = !isOwner; }
   $('pBtn').hidden = !isOwner;
   $('findOnMaps').href = Extras.mapsLink(S.name, S.address);
@@ -401,10 +401,11 @@ function applySettings() {
 $('progForm').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('pBtn');
   if ($('pReview').value.trim() && !Extras.safeHttps($('pReview').value.trim())) return toast('The review link should start with https://');
+  if ($('pBook').value.trim() && !Extras.safeHttps($('pBook').value.trim())) return toast('The booking link should start with https://');
   busy(btn, true);
   const { data, error } = await sb.from('shops').update({
     name: $('pShop').value.trim(), code_prefix: ($('pPrefix').value.trim().toUpperCase() || 'BB'), points_per_dollar: Number($('pRate').value), reward_goal: Math.round(Number($('pGoal').value)),
-    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim(), review_url: Extras.safeHttps($('pReview').value.trim())
+    signup_bonus: Math.round(Number($('pBonus').value)), reward_text: $('pReward').value.trim(), phone: $('pPhone').value.trim(), address: $('pAddr').value.trim(), review_url: Extras.safeHttps($('pReview').value.trim()), booking_url: Extras.safeHttps($('pBook').value.trim())
   }).eq('id', shop.id).select().single();
   busy(btn, false);
   if (error) return toast(friendly(error));
