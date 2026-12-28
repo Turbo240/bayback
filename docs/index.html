@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798479346">
+<link rel="stylesheet" href="app.css?v=1798479618">
 <style>
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
 .logo{font-family:"Barlow Condensed";font-weight:800;font-size:30px;color:#fff;text-decoration:none;letter-spacing:.01em}
@@ -39,6 +39,7 @@ section.band2{padding:64px 0}
 .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:28px;max-width:1120px}
 .plan.soon{background:transparent;border:2px dashed #4a515c}
 .plan.soon .amt{font-size:40px;color:#c9ced6}
+.proform{display:grid;gap:8px;margin-top:6px}.proform input{min-height:48px;border-radius:12px;border:1.5px solid #4a515c;background:#16181d;color:#fff;padding:0 14px;font:inherit;font-size:16px}.proform input:focus{outline:2px solid #ffd23f;outline-offset:1px}
 .badge{display:inline-block;background:#ffd23f;color:#16181d;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:2px}
 .plan{background:#22262d;border-radius:20px;padding:24px;display:grid;gap:10px;align-content:start}
 .plan.hot{background:#fff;color:#16181d}
@@ -119,11 +120,35 @@ footer{padding:28px 0 40px;color:var(--soft);font-size:14px}
       <div class="plan soon"><div>Pro <span class="badge">Coming soon</span></div><div class="amt">Price soon</div>
         <p style="color:#9aa3b1;margin:-4px 0 6px">For shops that want more</p>
         <ul><li>Everything in BayBack</li><li>Automatic text message reminders and offers</li><li>Multi-location shops under one account</li></ul>
-        <a class="btn ghost" href="mailto:support@bayback.app?subject=Tell%20me%20when%20BayBack%20Pro%20is%20ready" style="margin-top:6px">Tell me when it’s ready</a></div>
+        <form id="proForm" class="proform" novalidate>
+          <label for="proEmail" style="font-size:14px;color:#c9ced6">Get an email when Pro is ready</label>
+          <input id="proEmail" type="email" autocomplete="email" placeholder="you@yourshop.com" maxlength="120" required>
+          <button class="btn ghost" id="proBtn" type="submit">Tell me when it’s ready</button>
+          <p id="proMsg" role="status" style="margin:0;font-size:14px;color:#c9ced6"></p>
+        </form></div>
     </div>
   </div>
 </section>
 
 <footer><div class="wrap row" style="justify-content:space-between"><span>© 2026 BayBack</span><span><a href="app.html">Sign in</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=1798479618"></script>
+<script src="lib.js?v=1798479618"></script>
+<script>
+{
+  const f = document.getElementById('proForm'), msg = document.getElementById('proMsg'), btn = document.getElementById('proBtn'), inp = document.getElementById('proEmail');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = inp.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; inp.focus(); return; }
+    if (!window.Shop || !Shop.sb) { msg.textContent = 'Something went wrong. Please email support@bayback.app.'; return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const { error } = await Shop.sb.rpc('join_pro_waitlist', { p_email: email });
+    btn.disabled = false; btn.textContent = 'Tell me when it’s ready';
+    if (error) { msg.textContent = Shop.friendly(error); return; }
+    f.innerHTML = '<p style="margin:0;color:#fff"><b>You’re on the list.</b> We’ll email ' + Shop.esc(email) + ' when Pro is ready.</p>';
+  });
+}
+</script>
 </body>
 </html>

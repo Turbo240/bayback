@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798479346">
+<link rel="stylesheet" href="app.css?v=1798479618">
 <style>
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -27,10 +27,12 @@ td button{min-height:38px;padding:0 12px;font-size:14px}
   <div id="msg" class="muted">Loading… (sign in at <a href="app.html">app.html</a> first)</div>
   <div class="stats" id="stats"></div>
   <div style="overflow-x:auto"><table id="tbl" hidden><thead><tr><th>Shop</th><th>Owner</th><th>Customers</th><th>Jobs, 30 days</th><th>Trial ends</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <h2 style="margin-top:28px">Pro waiting list <span id="wlCount" class="muted small"></span></h2>
+  <ul id="wl" class="small" style="padding-left:18px"></ul>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798479346"></script>
-<script src="lib.js?v=1798479346"></script>
+<script src="config.js?v=1798479618"></script>
+<script src="lib.js?v=1798479618"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD } = Shop;
@@ -41,6 +43,8 @@ async function load() {
   const { data, error } = await sb.rpc('admin_shops');
   if (error) { $('msg').textContent = Shop.friendly(error); return; }
   $('msg').hidden = true; $('tbl').hidden = false;
+  sb.rpc('admin_pro_waitlist').then(({ data: w }) => { w = w || []; $('wlCount').textContent = '(' + w.length + ')';
+    $('wl').innerHTML = w.map(x => `<li>${esc(x.email)}${x.shop_name ? ' · ' + esc(x.shop_name) : ''} <span class="muted">${fmtD(x.created_at)}</span></li>`).join('') || '<li class="muted">Nobody yet.</li>'; });
   const paying = data.filter(s => PRICE[s.plan] && s.status === 'active');
   const mrr = paying.reduce((n, s) => n + PRICE[s.plan], 0);
   const trials = data.filter(s => s.plan === 'trial' && new Date(s.trial_ends_at) > Date.now()).length;
