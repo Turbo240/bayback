@@ -2,11 +2,22 @@
 (function () {
   const cfg = window.SHOP_CONFIG || {};
   // ---------- Language (customer pages: English / Spanish) ----------
-  let lang = 'en';
+  let lang = 'en', langKey = 'bbLang';
   const tr = (en, es) => lang === 'es' && es != null ? es : en;
-  function initLang() {
+  // The shop's own text: its Spanish copy when reading Spanish and the shop wrote one.
+  const pick = (en, es) => lang === 'es' && es && String(es).trim() ? es : en;
+  const SVC_ES = { 'Oil change': 'Cambio de aceite', Brakes: 'Frenos', Tires: 'Llantas', Inspection: 'Inspección', Alignment: 'Alineación', Battery: 'Batería', Diagnostics: 'Diagnóstico', 'A/C': 'Aire acondicionado', Engine: 'Motor', Transmission: 'Transmisión', Other: 'Otro' };
+  const svcName = v => lang === 'es' ? SVC_ES[v] || v : v;
+  // A copy of the shop with its texts in the reader's language.
+  const locShop = s => s && Object.assign({}, s, {
+    reward: pick(s.reward, s.reward_es), stamp_reward: pick(s.stamp_reward, s.stamp_reward_es),
+    tiers: (s.tiers || []).map(t => Object.assign({}, t, { title: pick(t.title, t.title_es) }))
+  });
+  const locOffer = o => Object.assign({}, o, { title: pick(o.title, o.title_es), body: pick(o.body, o.body_es) });
+  function initLang(key) {
+    if (key) langKey = key;
     let l = new URLSearchParams(location.search).get('lang');
-    try { l = l || localStorage.getItem('bbLang'); } catch (_) {}
+    try { l = l || localStorage.getItem(langKey); } catch (_) {}
     if (!l) l = /^es\b/i.test(navigator.language || '') ? 'es' : 'en';
     setLang(l === 'es' ? 'es' : 'en', false);
     return lang;
@@ -24,7 +35,7 @@
   }
   function setLang(l, save = true) {
     lang = l === 'es' ? 'es' : 'en';
-    if (save) try { localStorage.setItem('bbLang', lang); } catch (_) {}
+    if (save) try { localStorage.setItem(langKey, lang); } catch (_) {}
     applyLang();
     const ih = document.getElementById('iosHelp'); if (ih) ih.remove();
     document.dispatchEvent(new Event('bb:lang'));
@@ -88,16 +99,43 @@
     bad_email: 'Ese correo no parece correcto.',
     phone_in_use: 'Otra tarjeta ya usa ese número. Pregúntenos en el mostrador.',
     bad_push_endpoint: 'Este navegador no admite notificaciones.',
-    bad_push_keys: 'No se pudieron activar las notificaciones. Inténtelo de nuevo.'
+    bad_push_keys: 'No se pudieron activar las notificaciones. Inténtelo de nuevo.',
+    not_enough_points: 'Todavía no tiene suficientes puntos para una recompensa.',
+    staff_only: 'Su usuario aún no está en la lista del personal. Pídale al dueño que lo agregue.',
+    owner_only: 'Solo el dueño puede hacer eso.',
+    bad_auto_kind: 'Algo salió mal. Actualice la página e inténtelo de nuevo.',
+    campaigns_valid_days_check: 'Los días deben estar entre 1 y 365.',
+    too_many_campaigns: 'Ya van 5 campañas hoy. Inténtelo mañana.',
+    expired_date: 'Elija una fecha «válido hasta» de hoy o después.',
+    offer_used: 'Ese cupón ya se usó.',
+    offer_expired: 'Ese cupón ya venció.',
+    no_such_offer: 'No se encontró ese cupón. Actualice e inténtelo de nuevo.',
+    campaigns_title_check: 'Escriba un título (hasta 80 caracteres).',
+    no_such_login: 'No hay usuario con ese correo. Pídale que cree su cuenta primero.',
+    bad_amount: 'Escriba el total de la factura en dólares.',
+    no_such_customer: 'Ese cliente ya no existe.',
+    slug_taken: 'Ese nombre de enlace ya está en uso. Pruebe otro.',
+    shops_slug_check: 'Los nombres de enlace usan de 3 a 40 letras minúsculas, números y guiones.',
+    too_many_shops: 'Llegó al límite de talleres para una cuenta. Contacte a soporte.',
+    subscription_inactive: 'Su prueba o suscripción de BayBack terminó. Suscríbase para seguir registrando puntos. Los clientes aún ven sus tarjetas.',
+    shops_code_prefix_check: 'Las letras del código deben ser 2 o 3 letras, como CT.',
+    not_logged_in: 'Inicie sesión otra vez.',
+    bad_service: 'Elija el servicio que se hizo.',
+    not_enough_stamps: 'Todavía no hay suficientes sellos de cambio de aceite.',
+    too_many_tests: 'Son muchos correos de prueba. Inténtelo en una hora.',
+    email_not_set_up: 'Los correos automáticos aún no están activados en BayBack. Contacte a soporte.',
+    shops_stamp_goal_check: 'Los cambios de aceite para la recompensa deben estar entre 2 y 20.',
+    shops_oil_months_check: 'Los meses entre cambios de aceite deben estar entre 1 y 24.',
+    shops_reminder_offer_check: 'La oferta debe tener menos de 120 caracteres.'
   };
   function friendly(e) {
     const m = (e && (e.message || e.error_description || e.msg)) || String(e || 'Something went wrong');
     for (const k in ERR) if (m.includes(k)) return tr(ERR[k], ERR_ES[k]);
     if (/Failed to fetch|NetworkError/i.test(m)) return tr('No connection. Check your internet and try again.', 'Sin conexión. Revise su internet e inténtelo de nuevo.');
-    if (/Invalid login/i.test(m)) return 'Wrong email or password.';
-    if (/Email not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox (and spam folder) for the link.';
-    if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
-    if (/Password should be/i.test(m)) return 'Use a password of at least 8 characters.';
+    if (/Invalid login/i.test(m)) return tr('Wrong email or password.', 'Correo o contraseña incorrectos.');
+    if (/Email not confirmed/i.test(m)) return tr('Please confirm your email first. Check your inbox (and spam folder) for the link.', 'Primero confirme su correo. Busque el enlace en su bandeja de entrada (y en spam).');
+    if (/already registered/i.test(m)) return tr('That email already has an account. Sign in instead.', 'Ese correo ya tiene una cuenta. Inicie sesión.');
+    if (/Password should be/i.test(m)) return tr('Use a password of at least 8 characters.', 'Use una contraseña de al menos 8 caracteres.');
     if (/Failed to fetch|NetworkError/i.test(m)) return 'No connection. Check your internet and try again.';
     return m;
   }
@@ -221,5 +259,5 @@
     }
     d.hidden = false;
   }
-  window.Shop = { get lang() { return lang; }, tr, initLang, setLang, applyLang, langSwitch, cardHTML, stampsHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
+  window.Shop = { get lang() { return lang; }, tr, pick, svcName, SVC_ES, locShop, locOffer, initLang, setLang, applyLang, langSwitch, cardHTML, stampsHTML, THEMES, okColor, shrinkImage, installBar, isIOS, isStandalone, slugify, cfgGet, sb, ready: !!sb, friendly, esc, money, parseD, fmtD, localDate, digits, qrSvg, smsLink, toast, setupNotice };
 })();

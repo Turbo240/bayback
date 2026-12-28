@@ -208,3 +208,10 @@ label>input,label>select,label>textarea{margin-top:4px}
 .langsw button[aria-pressed=true]{background:#fff;color:#16181d}
 .langsw.dark,.panel .langsw{border-color:var(--line)}
 .langbar{display:flex;justify-content:flex-end;padding-top:12px}
+
+/* Spanish versions of the shop's texts */
+.tier .tEs{grid-column:2;min-height:40px;font-size:14px}
+.esbox{background:var(--bg);border-radius:12px;padding:2px 12px 10px}
+.esbox summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.esbox label{display:block;margin-top:8px}
+header .langsw button{min-height:36px}

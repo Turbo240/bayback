@@ -15,7 +15,7 @@
 <!-- iPhone: no manifest, so "Add to Home Screen" keeps this card's private link. Android gets one (added by script below). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798471556">
+<link rel="stylesheet" href="app.css?v=1798473645">
 <style>
 body{padding-top:env(safe-area-inset-top)}
 .top{background:var(--red);padding:14px 0 70px}
@@ -58,9 +58,9 @@ details.save ol{margin:6px 0 4px;padding-left:22px}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798471556"></script>
-<script src="lib.js?v=1798471556"></script>
-<script src="extras.js?v=1798471556"></script>
+<script src="config.js?v=1798473645"></script>
+<script src="lib.js?v=1798473645"></script>
+<script src="extras.js?v=1798473645"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD, parseD, tr } = Shop;
@@ -107,7 +107,7 @@ async function load() {
   CARD = c;
   if (!langSynced && c.lang && !qs.get('lang')) { let saved = null; try { saved = localStorage.getItem('bbLang'); } catch (_) {} langSynced = true; if (!saved && c.lang !== Shop.lang) { Shop.setLang(c.lang, false); return; } }
   if (c.lang !== Shop.lang) { c.lang = Shop.lang; sb.rpc('set_card_lang', { p_token: token, p_lang: Shop.lang }).then(() => {}); }
-  const s = c.shop, pts = c.points, pct = Math.min(100, pts / s.goal * 100), left = Math.max(0, s.goal - pts);
+  const s = Shop.locShop(c.shop), pts = c.points, pct = Math.min(100, pts / s.goal * 100), left = Math.max(0, s.goal - pts);
   document.title = tr(s.name + ' rewards card', 'Tarjeta de recompensas ' + s.name);
   setAppName(s.name);
   try { localStorage.setItem('lastShop', s.slug); } catch (_) {}
@@ -117,12 +117,12 @@ async function load() {
     name: c.name, code: c.code, points: pts, goal: (nextT || topT).points, reward: (nextT || topT).title, ready: readyT && nextT ? readyT.title : '', qr: Shop.qrSvg(c.code),
     stamps: c.stamps, stampGoal: s.stamp_on ? s.stamp_goal : 0, stampReward: s.stamp_reward });
   const col = Shop.okColor(s.card_color); document.querySelector('.top').style.background = col; document.querySelector('meta[name=theme-color]').content = col;
-  const SVC_ES = { 'Oil change': 'Cambio de aceite', Brakes: 'Frenos', Tires: 'Llantas', Inspection: 'Inspección', Alignment: 'Alineación', Battery: 'Batería', Diagnostics: 'Diagnóstico', 'A/C': 'Aire acondicionado', Engine: 'Motor', Transmission: 'Transmisión', Other: 'Otro' };
+  const SVC_ES = Shop.SVC_ES;
   const noteEs = n => Shop.lang !== 'es' || !n ? n : n === 'Welcome bonus' ? 'Bono de bienvenida' : SVC_ES[n] || n.replace(/^Redeemed: /, 'Canjeado: ').replace(/^Used coupon: /, 'Cupón usado: ').replace(/^Redeemed /, 'Canjeado ');
   const svcEs = v => Shop.lang === 'es' ? SVC_ES[v] || v : v;
   const hist = (c.history || []).map(h => `<li><span>${esc(h.service && h.kind !== 'redeem' && h.note !== h.service ? svcEs(h.service) + ': ' + noteEs(h.note) : (noteEs(h.note) || h.kind))}<br><span class="muted small">${fmtD(h.created_at)}</span></span>
       ${h.stamps ? `<span class="${h.stamps > 0 ? 'plus' : 'minus'}">${h.stamps > 0 ? tr('+1 stamp', '+1 sello') : h.stamps + tr(' stamps', ' sellos')}</span>` : `<span class="${h.points >= 0 ? 'plus' : 'minus'}">${h.points > 0 ? '+' : ''}${h.points}</span>`}</li>`).join('');
-  const offers = (c.offers || []).map(o => `<div class="offer"><div class="muted small">${tr('Special for you', 'Especial para usted')}</div><div style="font-weight:800;font-size:19px">${esc(o.title)}</div>${o.body ? `<p style="margin:4px 0;white-space:pre-line">${esc(o.body)}</p>` : ''}${o.code ? `<div class="code">${esc(o.code)}</div>` : ''}<div class="muted small">${tr('Show this at the counter', 'Muéstrelo en el mostrador')}${o.expires_on ? tr(' · good through ', ' · válido hasta el ') + esc(fmtD(o.expires_on)) : ''}</div></div>`).join('');
+  const offers = (c.offers || []).map(Shop.locOffer).map(o => `<div class="offer"><div class="muted small">${tr('Special for you', 'Especial para usted')}</div><div style="font-weight:800;font-size:19px">${esc(o.title)}</div>${o.body ? `<p style="margin:4px 0;white-space:pre-line">${esc(o.body)}</p>` : ''}${o.code ? `<div class="code">${esc(o.code)}</div>` : ''}<div class="muted small">${tr('Show this at the counter', 'Muéstrelo en el mostrador')}${o.expires_on ? tr(' · good through ', ' · válido hasta el ') + esc(fmtD(o.expires_on)) : ''}</div></div>`).join('');
   $('info').innerHTML = `
     ${offers ? `<div class="panel" id="offers"><div class="muted small">${tr('Your offers', 'Sus ofertas')}</div>${offers}</div>` : ''}
     <div class="panel"><div class="muted small">${tr('Next service', 'Próximo servicio')}</div>

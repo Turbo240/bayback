@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798471556">
+<link rel="stylesheet" href="app.css?v=1798473645">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -60,10 +60,10 @@ details.box .form{padding-bottom:16px}
 <header class="band">
   <div class="wrap top">
     <h1 id="shopName">BayBack</h1>
-    <div class="who" id="who" hidden><select id="shopPick" hidden aria-label="Switch shop" style="min-height:38px;width:auto;background:rgba(255,255,255,.18);color:#fff;border:0"></select><span id="whoName"></span><button type="button" id="signOut">Sign out</button></div>
+    <div class="row" style="gap:10px;align-items:center"><div id="langSw"></div><div class="who" id="who" hidden><select id="shopPick" hidden aria-label="Switch shop" style="min-height:38px;width:auto;background:rgba(255,255,255,.18);color:#fff;border:0"></select><span id="whoName"></span><button type="button" id="signOut"><span data-es-html="Salir">Sign out</span></button></div></div>
   </div>
   <nav class="wrap" id="nav" hidden aria-label="Views">
-    <a href="#desk">Front desk</a><a href="#dashboard">Dashboard</a><a href="#program">Program</a><a href="#campaigns" class="owner">Campaigns</a>
+    <a href="#desk"><span data-es-html="Recepción">Front desk</span></a><a href="#dashboard"><span data-es-html="Panel">Dashboard</span></a><a href="#program"><span data-es-html="Programa">Program</span></a><a href="#campaigns" class="owner"><span data-es-html="Campañas">Campaigns</span></a>
   </nav>
   <div class="stripe"></div>
 </header>
@@ -75,8 +75,8 @@ details.box .form{padding-bottom:16px}
   <form class="login panel form" id="loginForm">
     <h2 class="full" id="authTitle">Sign in</h2>
     <p class="full muted" id="authSub">For shop owners and staff.</p>
-    <label class="full">Email<input id="lEmail" type="email" autocomplete="username" required></label>
-    <label class="full">Password<input id="lPass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <label class="full"><span data-es-html="Correo electrónico">Email</span><input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="full"><span data-es-html="Contraseña">Password</span><input id="lPass" type="password" autocomplete="current-password" minlength="8" required></label>
     <div class="err full" id="lErr" aria-live="polite"></div>
     <button class="red full" type="submit" id="lBtn">Sign in</button>
     <p class="full muted small" id="authSwap">New to BayBack? <a href="#signup">Start your free 14-day trial</a></p>
@@ -85,16 +85,16 @@ details.box .form{padding-bottom:16px}
 
 <section id="v-newshop" class="view">
   <form class="login panel form" id="shopForm" style="max-width:520px">
-    <h2 class="full">Set up your shop</h2>
-    <p class="full muted">Your 14-day free trial starts now. No card needed.</p>
-    <label class="full">Shop name<input id="cName" required placeholder="Main Street Auto"></label>
+    <h2 class="full"><span data-es-html="Configure su taller">Set up your shop</span></h2>
+    <p class="full muted"><span data-es-html="Su prueba gratis de 14 días empieza ahora. No se necesita tarjeta.">Your 14-day free trial starts now. No card needed.</span></p>
+    <label class="full"><span data-es-html="Nombre del taller">Shop name</span><input id="cName" required placeholder="Main Street Auto" data-es-ph="Taller Main Street"></label>
     <label class="full">Your rewards link
       <input id="cSlug" required pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" placeholder="main-street-auto" autocapitalize="none" spellcheck="false">
       <span class="small muted" id="cSlugPrev" style="display:block;margin-top:4px;overflow-wrap:anywhere"></span></label>
-    <label class="full">Shop phone<input id="cPhone" type="tel"></label>
+    <label class="full"><span data-es-html="Teléfono del taller">Shop phone</span><input id="cPhone" type="tel"></label>
     <div class="err full" id="cErr"></div>
-    <button class="red full" type="submit" id="cBtn">Create my shop</button>
-    <p class="full muted small">Here to work at a shop that already uses BayBack? Give your email to the owner. Once they add you to their team, tap <a href="#" id="recheck">check again</a>.</p>
+    <button class="red full" type="submit" id="cBtn"><span data-es-html="Crear mi taller">Create my shop</span></button>
+    <p class="full muted small" data-es-html="¿Viene a trabajar en un taller que ya usa BayBack? Dele su correo al dueño. Cuando lo agregue a su equipo, toque &lt;a href=&quot;#&quot; id=&quot;recheck&quot;&gt;revisar otra vez&lt;/a&gt;.">Here to work at a shop that already uses BayBack? Give your email to the owner. Once they add you to their team, tap <a href="#" id="recheck">check again</a>.</p>
   </form>
 </section>
 
@@ -104,79 +104,81 @@ details.box .form{padding-bottom:16px}
   <div id="getStarted" class="panel gs" hidden></div>
   <div class="desk">
     <div>
-      <h2>Find a customer</h2>
+      <h2><span data-es-html="Buscar cliente">Find a customer</span></h2>
       <div class="search">
-        <input id="q" type="search" placeholder="Search name, phone, email, car or card code" aria-label="Search customers" autocomplete="off">
-        <button class="red" type="button" id="scanBtn">Scan card</button>
+        <input id="q" type="search" placeholder="Search name, phone, email, car or card code" data-es-ph="Buscar nombre, teléfono, correo, carro o código" aria-label="Search customers" autocomplete="off">
+        <button class="red" type="button" id="scanBtn"><span data-es-html="Escanear tarjeta">Scan card</span></button>
       </div>
       <ul class="list" id="list"></ul>
       <details class="box" id="newBox">
-        <summary>+ Add a new customer</summary>
+        <summary><span data-es-html="+ Agregar cliente nuevo">+ Add a new customer</span></summary>
         <form class="form" id="newForm">
-          <label class="full">Full name<input id="nName" required></label>
-          <label>Mobile<input id="nPhone" type="tel" inputmode="tel"></label>
-          <label>Email<input id="nEmail" type="email"></label>
-          <label class="full">Vehicle<input id="nCar"></label>
-          <label>Mileage<input id="nMiles" type="number" inputmode="numeric" min="0"></label>
-          <label>Birthday<input id="nBday" type="date"></label>
+          <label class="full"><span data-es-html="Nombre completo">Full name</span><input id="nName" required></label>
+          <label><span data-es-html="Celular">Mobile</span><input id="nPhone" type="tel" inputmode="tel"></label>
+          <label><span data-es-html="Correo electrónico">Email</span><input id="nEmail" type="email"></label>
+          <label class="full"><span data-es-html="Vehículo">Vehicle</span><input id="nCar"></label>
+          <label><span data-es-html="Millaje">Mileage</span><input id="nMiles" type="number" inputmode="numeric" min="0"></label>
+          <label><span data-es-html="Cumpleaños">Birthday</span><input id="nBday" type="date"></label>
+          <label><span data-es="Idioma">Language</span><select id="nLang"><option value="en" data-es="Inglés">English</option><option value="es">Español</option></select></label>
           <div class="err full" id="nErr"></div>
-          <div class="full"><button class="red" type="submit">Create card</button></div>
+          <div class="full"><button class="red" type="submit"><span data-es-html="Crear tarjeta">Create card</span></button></div>
         </form>
       </details>
     </div>
     <div class="panel" id="detail">
-      <div id="dEmpty" class="empty">Scan a card or pick a customer to log a job, redeem a reward or set their next service.</div>
+      <div id="dEmpty" class="empty"><span data-es-html="Escanee una tarjeta o elija un cliente para registrar un trabajo, canjear una recompensa o fijar su próximo servicio.">Scan a card or pick a customer to log a job, redeem a reward or set their next service.</span></div>
       <div id="dBody" hidden>
         <div id="dInfo"></div>
         <div class="acts">
           <form class="act" id="earnForm">
-            <h3>Log a visit</h3>
-            <div class="small muted">What was done today?</div>
+            <h3><span data-es-html="Registrar visita">Log a visit</span></h3>
+            <div class="small muted"><span data-es-html="¿Qué se hizo hoy?">What was done today?</span></div>
             <div class="svc-chips" id="svcChips" role="radiogroup" aria-label="Service done"></div>
             <label><span id="eAmtLbl">Invoice total ($)</span><input id="eAmt" type="number" inputmode="decimal" min="0.01" step="0.01"></label>
-            <label>Notes (optional)<input id="eNote" placeholder="Front pads, rotors…"></label>
-            <label>Odometer (optional)<input id="eMiles" type="number" inputmode="numeric" min="0"></label>
+            <label><span data-es-html="Notas (opcional)">Notes (optional)</span><input id="eNote" placeholder="Front pads, rotors…" data-es-ph="Pastillas delanteras, rotores…"></label>
+            <label><span data-es-html="Odómetro (opcional)">Odometer (optional)</span><input id="eMiles" type="number" inputmode="numeric" min="0"></label>
             <button class="red" type="submit" id="eBtn">Add points</button>
             <div class="small muted" id="eHint"></div>
           </form>
           <form class="act" id="svcForm">
-            <h3>Next service</h3>
-            <label>Due date<input id="sDate" type="date"></label>
-            <label>What's due<input id="sNote" placeholder="Oil change at 64,000 mi"></label>
-            <div class="row"><button type="submit">Save</button><button class="alt" type="button" data-plus="90">+3 months</button><button class="alt" type="button" data-plus="180">+6 months</button></div>
+            <h3><span data-es-html="Próximo servicio">Next service</span></h3>
+            <label><span data-es-html="Fecha">Due date</span><input id="sDate" type="date"></label>
+            <label><span data-es-html="Qué le toca">What's due</span><input id="sNote" placeholder="Oil change at 64,000 mi" data-es-ph="Cambio de aceite a las 64,000 millas"></label>
+            <div class="row"><button type="submit"><span data-es-html="Guardar">Save</span></button><button class="alt" type="button" data-plus="90"><span data-es-html="+3 meses">+3 months</span></button><button class="alt" type="button" data-plus="180"><span data-es-html="+6 meses">+6 months</span></button></div>
           </form>
         </div>
         <div class="act" style="margin-top:14px">
-          <h3>Reward</h3>
+          <h3><span data-es-html="Recompensa">Reward</span></h3>
           <div id="rInfo" class="muted"></div>
           <div id="stBox" hidden style="margin:4px 0 12px"><div id="stRow" style="color:var(--red);margin-bottom:6px"></div><div id="stInfo" class="muted"></div>
             <button class="red" id="stampBtn" type="button" style="margin-top:8px" hidden>Use free oil change</button></div>
           <div class="tierbtns" id="tierBtns"></div>
-          <div id="offBox" hidden><h3 style="margin-top:14px">Coupons</h3><div class="tierbtns" id="offBtns"></div></div>
-          <div class="row"><a class="btn alt" id="sendLink" href="#">Text card link</a><a class="btn alt" id="askReview" href="#" hidden>Ask for a Google review</a></div>
+          <div id="offBox" hidden><h3 style="margin-top:14px"><span data-es-html="Cupones">Coupons</span></h3><div class="tierbtns" id="offBtns"></div></div>
+          <div class="row"><a class="btn alt" id="sendLink" href="#"><span data-es-html="Enviar enlace por texto">Text card link</span></a><a class="btn alt" id="askReview" href="#" hidden><span data-es-html="Pedir reseña en Google">Ask for a Google review</span></a></div>
         </div>
         <details class="box" id="editBox">
-          <summary>Edit contact details</summary>
+          <summary><span data-es-html="Editar datos de contacto">Edit contact details</span></summary>
           <form class="form" id="editForm">
-            <label class="full">Name<input id="xName" required></label>
-            <label>Mobile<input id="xPhone" type="tel"></label>
-            <label>Email<input id="xEmail" type="email"></label>
-            <label class="full">Vehicle<input id="xCar"></label>
-            <label>Mileage<input id="xMiles" type="number" min="0"></label>
-            <label class="check full"><input type="checkbox" id="xTexts"> OK to text reminders</label>
-            <label class="check full"><input type="checkbox" id="xEmails"> OK to email oil change reminders</label>
-            <div class="full row"><button type="submit">Save changes</button></div>
+            <label class="full"><span data-es-html="Nombre">Name</span><input id="xName" required></label>
+            <label><span data-es-html="Celular">Mobile</span><input id="xPhone" type="tel"></label>
+            <label><span data-es-html="Correo electrónico">Email</span><input id="xEmail" type="email"></label>
+            <label class="full"><span data-es-html="Vehículo">Vehicle</span><input id="xCar"></label>
+            <label><span data-es-html="Millaje">Mileage</span><input id="xMiles" type="number" min="0"></label>
+            <label><span data-es="Idioma">Language</span><select id="xLang"><option value="en" data-es="Inglés">English</option><option value="es">Español</option></select></label>
+            <label class="check full"><input type="checkbox" id="xTexts"><span data-es-html=" Acepta recordatorios por texto"> OK to text reminders</span></label>
+            <label class="check full"><input type="checkbox" id="xEmails"><span data-es-html=" Acepta recordatorios por correo"> OK to email oil change reminders</span></label>
+            <div class="full row"><button type="submit"><span data-es-html="Guardar cambios">Save changes</span></button></div>
           </form>
         </details>
         <details class="box owner" id="adjBox" hidden>
-          <summary>Owner: correct points or delete</summary>
+          <summary><span data-es-html="Dueño: corregir puntos o eliminar">Owner: correct points or delete</span></summary>
           <form class="form" id="adjForm">
-            <label>Points (+ or −)<input id="aPts" type="number" step="1" required></label>
-            <label>Reason<input id="aNote" placeholder="Wrong invoice total"></label>
-            <div class="full row"><button type="submit">Apply correction</button><button class="alt" type="button" id="delBtn">Delete customer</button></div>
+            <label><span data-es-html="Puntos (+ o −)">Points (+ or −)</span><input id="aPts" type="number" step="1" required></label>
+            <label><span data-es-html="Motivo">Reason</span><input id="aNote" placeholder="Wrong invoice total" data-es-ph="Total de factura equivocado"></label>
+            <div class="full row"><button type="submit"><span data-es-html="Aplicar corrección">Apply correction</span></button><button class="alt" type="button" id="delBtn"><span data-es-html="Eliminar cliente">Delete customer</span></button></div>
           </form>
         </details>
-        <h3 style="margin-top:22px">History</h3>
+        <h3 style="margin-top:22px"><span data-es-html="Historial">History</span></h3>
         <ul class="hist" id="dHist"></ul>
       </div>
     </div>
@@ -184,114 +186,120 @@ details.box .form{padding-bottom:16px}
 </section>
 
 <section id="v-dashboard" class="view">
-  <h2 id="dashHead">Dashboard</h2>
+  <h2 id="dashHead"><span data-es-html="Panel">Dashboard</span></h2>
   <div class="stats" id="stats"></div>
   <div class="dash">
     <div class="panel">
-      <h3>Who's coming back</h3>
-      <p class="muted small">Days since last visit: active up to 60, cooling to 120, at risk to 240, lost after that.</p>
+      <h3><span data-es-html="Quién está regresando">Who's coming back</span></h3>
+      <p class="muted small"><span data-es-html="Días desde la última visita: activo hasta 60, enfriándose hasta 120, en riesgo hasta 240, perdido después.">Days since last visit: active up to 60, cooling to 120, at risk to 240, lost after that.</span></p>
       <div id="segs"></div>
-      <h3 style="margin-top:22px">Worth a call</h3>
-      <p class="muted small">At-risk and lost customers who spent the most.</p>
+      <h3 style="margin-top:22px"><span data-es-html="Vale la pena llamar">Worth a call</span></h3>
+      <p class="muted small"><span data-es-html="Clientes en riesgo o perdidos que más han gastado.">At-risk and lost customers who spent the most.</span></p>
       <ul class="due" id="risk"></ul>
     </div>
     <div class="panel">
-      <h3>Service reminders</h3>
-      <p class="muted small">Overdue and due in the next 30 days. "Text" opens your phone's messages with the reminder written.</p>
+      <h3><span data-es-html="Recordatorios de servicio">Service reminders</span></h3>
+      <p class="muted small"><span data-es-html="Vencidos y por vencer en los próximos 30 días. «Texto» abre los mensajes de su teléfono con el recordatorio escrito.">Overdue and due in the next 30 days. "Text" opens your phone's messages with the reminder written.</span></p>
       <ul class="due" id="due"></ul>
-      <h3 style="margin-top:22px">Rewards waiting</h3>
+      <h3 style="margin-top:22px"><span data-es-html="Recompensas pendientes">Rewards waiting</span></h3>
       <ul class="due" id="ready"></ul>
-      <h3 style="margin-top:22px">Ask for a review</h3>
+      <h3 style="margin-top:22px"><span data-es-html="Pedir una reseña">Ask for a review</span></h3>
       <p class="muted small" id="reviewHint">Customers who came in during the last 7 days.</p>
       <ul class="due" id="reviews"></ul>
-      <h3 style="margin-top:22px">Birthdays this month</h3>
+      <h3 style="margin-top:22px"><span data-es-html="Cumpleaños este mes">Birthdays this month</span></h3>
       <ul class="due" id="bdays"></ul>
     </div>
   </div>
 </section>
 
 <section id="v-campaigns" class="view">
-  <h2>Campaigns</h2>
-  <p class="muted">Send a one-time special or coupon to a group of customers. It goes by email and phone notification to customers who said yes, and it's saved on their card until it's used or expires.</p>
+  <h2><span data-es-html="Campañas">Campaigns</span></h2>
+  <p class="muted"><span data-es-html="Envíe una oferta o cupón una sola vez a un grupo de clientes. Llega por correo y notificación al teléfono a los clientes que aceptaron, y se guarda en su tarjeta hasta que se use o venza.">Send a one-time special or coupon to a group of customers. It goes by email and phone notification to customers who said yes, and it's saved on their card until it's used or expires.</span></p>
   <form class="panel" id="autoForm" style="margin:12px 0 18px">
-    <h3>Automatic offers</h3>
-    <p class="muted small">Turn one on and BayBack sends it by itself every morning: to customers who haven't been in for a while (once per absence, and a new visit starts the count again), and to customers on their birthday (once a year, if they gave a birthday). Each coupon is good for the number of days you set.</p>
+    <h3><span data-es-html="Ofertas automáticas">Automatic offers</span></h3>
+    <p class="muted small"><span data-es-html="Active una y BayBack la envía sola cada mañana: a los clientes que no han venido en un tiempo (una vez por ausencia; una nueva visita reinicia la cuenta) y a los clientes en su cumpleaños (una vez al año, si dieron su cumpleaños). Cada cupón vale por los días que usted fije.">Turn one on and BayBack sends it by itself every morning: to customers who haven't been in for a while (once per absence, and a new visit starts the count again), and to customers on their birthday (once a year, if they gave a birthday). Each coupon is good for the number of days you set.</span></p>
     <div id="autoRows"></div>
-    <button type="submit" class="red" id="autoSave">Save automatic offers</button>
+    <button type="submit" class="red" id="autoSave"><span data-es-html="Guardar ofertas automáticas">Save automatic offers</span></button>
   </form>
   <div class="dash">
     <form class="form panel" id="campForm">
-      <h3>1. Who gets it</h3>
-      <label class="full">Group<select id="cAud">
-        <option value="all">Everyone</option>
-        <option value="away">Haven't been in for a while</option>
-        <option value="due">Service due in the next 30 days</option>
-        <option value="birthday">Birthdays this month</option>
-        <option value="new">Joined in the last 30 days</option></select></label>
-      <label class="full" id="cDaysL" hidden>Not seen in<select id="cDays"><option value="60">60 days</option><option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">1 year</option></select></label>
+      <h3><span data-es-html="1. Quién lo recibe">1. Who gets it</span></h3>
+      <label class="full"><span data-es-html="Grupo">Group</span><select id="cAud">
+        <option value="all" data-es="Todos">Everyone</option>
+        <option value="away" data-es="No han venido en un tiempo">Haven't been in for a while</option>
+        <option value="due" data-es="Servicio en los próximos 30 días">Service due in the next 30 days</option>
+        <option value="birthday" data-es="Cumpleaños este mes">Birthdays this month</option>
+        <option value="new" data-es="Se unieron en los últimos 30 días">Joined in the last 30 days</option></select></label>
+      <label class="full" id="cDaysL" hidden><span data-es-html="Sin venir en">Not seen in</span><select id="cDays"><option value="60" data-es="60 días">60 days</option><option value="90" selected data-es="90 días">90 days</option><option value="180" data-es="180 días">180 days</option><option value="365" data-es="1 año">1 year</option></select></label>
       <div class="full muted" id="cCount">Counting…</div>
-      <h3 class="full" style="margin-top:8px">2. The offer</h3>
-      <label class="full">Headline<input id="cTitle" maxlength="80" required placeholder="$15 off any oil change this week"></label>
-      <label class="full">Details (optional)<textarea id="cBody" maxlength="400" rows="3" placeholder="Synthetic or conventional. Can't combine with other offers."></textarea></label>
-      <label>Coupon code (optional)<input id="cCode" maxlength="30" placeholder="OIL15" style="text-transform:uppercase"></label>
-      <label>Good through (optional)<input id="cExp" type="date"></label>
-      <div class="full" id="cIdeas"><span class="muted small">Quick ideas:</span> <button type="button" class="chipbtn" data-idea="oil">Oil change special</button> <button type="button" class="chipbtn" data-idea="back">We miss you</button> <button type="button" class="chipbtn" data-idea="bday">Birthday</button> <button type="button" class="chipbtn" data-idea="season">Winter check</button></div>
-      <h3 class="full" style="margin-top:8px">3. Send</h3>
-      <label class="check full"><input type="checkbox" id="cEmail" checked> Email</label>
-      <label class="check full"><input type="checkbox" id="cPush" checked> Phone notification</label>
-      <p class="full muted small">BayBack can send about 250 emails a day. Bigger lists finish over the next mornings automatically. Each shop can send up to 5 campaigns a day.</p>
-      <div class="full"><button type="submit" class="red" id="cSend">Send campaign</button></div>
+      <h3 class="full" style="margin-top:8px"><span data-es-html="2. La oferta">2. The offer</span></h3>
+      <label class="full"><span data-es-html="Título">Headline</span><input id="cTitle" maxlength="80" required placeholder="$15 off any oil change this week" data-es-ph="$15 de descuento en cualquier cambio de aceite esta semana"></label>
+      <label class="full"><span data-es-html="Detalles (opcional)">Details (optional)</span><textarea id="cBody" maxlength="400" rows="3" placeholder="Synthetic or conventional. Can't combine with other offers." data-es-ph="Sintético o convencional. No se combina con otras ofertas."></textarea></label>
+      <details class="full esbox"><summary><span data-es-html="Versión en español (opcional)">Spanish version (optional)</span></summary>
+        <p class="small muted"><span data-es-html="Lo ven los clientes que eligieron español. Si lo deja en blanco, reciben el texto de arriba.">Customers who chose Spanish see this. Leave it blank and they get the text above.</span></p>
+        <label><span data-es-html="Título en español">Headline in Spanish</span><input id="cTitleEs" maxlength="80" placeholder="$15 de descuento en cualquier cambio de aceite"></label>
+        <label><span data-es-html="Detalles en español">Details in Spanish</span><textarea id="cBodyEs" maxlength="400" rows="3" placeholder="Sintético o convencional. No se combina con otras ofertas."></textarea></label></details>
+      <label><span data-es-html="Código del cupón (opcional)">Coupon code (optional)</span><input id="cCode" maxlength="30" placeholder="OIL15" style="text-transform:uppercase"></label>
+      <label><span data-es-html="Válido hasta (opcional)">Good through (optional)</span><input id="cExp" type="date"></label>
+      <div class="full" id="cIdeas"><span class="muted small"><span data-es-html="Ideas rápidas:">Quick ideas:</span></span> <button type="button" class="chipbtn" data-idea="oil"><span data-es-html="Especial de cambio de aceite">Oil change special</span></button> <button type="button" class="chipbtn" data-idea="back"><span data-es-html="Lo extrañamos">We miss you</span></button> <button type="button" class="chipbtn" data-idea="bday"><span data-es-html="Cumpleaños">Birthday</span></button> <button type="button" class="chipbtn" data-idea="season"><span data-es-html="Revisión de invierno">Winter check</span></button></div>
+      <h3 class="full" style="margin-top:8px"><span data-es-html="3. Enviar">3. Send</span></h3>
+      <label class="check full"><input type="checkbox" id="cEmail" checked><span data-es-html=" Correo"> Email</span></label>
+      <label class="check full"><input type="checkbox" id="cPush" checked><span data-es-html=" Notificación al teléfono"> Phone notification</span></label>
+      <p class="full muted small"><span data-es-html="BayBack puede enviar unos 250 correos al día. Las listas más grandes se terminan solas en las mañanas siguientes. Cada taller puede enviar hasta 5 campañas al día.">BayBack can send about 250 emails a day. Bigger lists finish over the next mornings automatically. Each shop can send up to 5 campaigns a day.</span></p>
+      <div class="full"><button type="submit" class="red" id="cSend"><span data-es-html="Enviar campaña">Send campaign</span></button></div>
     </form>
     <div class="panel">
-      <h3>Sent campaigns</h3>
+      <h3><span data-es-html="Campañas enviadas">Sent campaigns</span></h3>
       <ul class="due" id="campList"><li class="muted">Nothing sent yet.</li></ul>
-      <div id="campTexts" hidden><h3 style="margin-top:22px">Text these customers</h3><p class="muted small">They only have a phone number. Each button opens your messages with the offer written.</p><ul class="due" id="campTextList"></ul></div>
+      <div id="campTexts" hidden><h3 style="margin-top:22px"><span data-es-html="Envíe un texto a estos clientes">Text these customers</span></h3><p class="muted small"><span data-es-html="Solo tienen número de teléfono. Cada botón abre sus mensajes con la oferta escrita.">They only have a phone number. Each button opens your messages with the offer written.</span></p><ul class="due" id="campTextList"></ul></div>
     </div>
   </div>
 </section>
 
 <section id="v-program" class="view">
-  <h2>Program</h2>
+  <h2><span data-es-html="Programa">Program</span></h2>
   <p class="muted" id="progNote">How points work at your shop. Changes show on every card right away.</p>
   <form class="form panel" id="progForm" style="max-width:760px;margin-top:12px">
-    <label class="full">Shop name<input id="pShop" required></label>
-    <label>Card code letters<input id="pPrefix" maxlength="3" pattern="[A-Za-z]{2,3}" style="text-transform:uppercase"></label>
-    <label>Points per $1<input id="pRate" type="number" min="0.1" step="0.1" required></label>
-    <label>Sign-up bonus<input id="pBonus" type="number" min="0" step="1" required></label>
+    <label class="full"><span data-es-html="Nombre del taller">Shop name</span><input id="pShop" required></label>
+    <label><span data-es-html="Letras del código de tarjeta">Card code letters</span><input id="pPrefix" maxlength="3" pattern="[A-Za-z]{2,3}" style="text-transform:uppercase"></label>
+    <label><span data-es-html="Puntos por cada $1">Points per $1</span><input id="pRate" type="number" min="0.1" step="0.1" required></label>
+    <label><span data-es-html="Bono por unirse">Sign-up bonus</span><input id="pBonus" type="number" min="0" step="1" required></label>
     <div class="full">
-      <div class="small" style="font-weight:600;margin-bottom:4px">Rewards customers can choose</div>
-      <p class="small muted" style="margin:0 0 8px">Add as many as you like, e.g. 500 points = $25 off, 5,000 = free oil change, 10,000 = $100 off a $1,000 repair. Customers pick which one to use.</p>
+      <div class="small" style="font-weight:600;margin-bottom:4px"><span data-es-html="Recompensas que el cliente puede elegir">Rewards customers can choose</span></div>
+      <p class="small muted" style="margin:0 0 8px"><span data-es-html="Agregue las que quiera, por ejemplo 500 puntos = $25 de descuento, 5,000 = cambio de aceite gratis, 10,000 = $100 de descuento en una reparación de $1,000. El cliente elige cuál usar. Escriba también cada una en español si quiere que los clientes en español la vean así.">Add as many as you like, e.g. 500 points = $25 off, 5,000 = free oil change, 10,000 = $100 off a $1,000 repair. Customers pick which one to use.</span></p>
       <div id="tiers" class="tiers"></div>
-      <button type="button" class="alt" id="addTier" style="margin-top:8px">+ Add a reward</button>
+      <button type="button" class="alt" id="addTier" style="margin-top:8px"><span data-es-html="+ Agregar recompensa">+ Add a reward</span></button>
     </div>
-    <label>Shop phone<input id="pPhone" type="tel"></label>
-    <label class="full">Shop address<input id="pAddr" placeholder="Start typing your street address"></label>
-    <label class="full">Google review link
+    <label><span data-es-html="Teléfono del taller">Shop phone</span><input id="pPhone" type="tel"></label>
+    <label class="full"><span data-es-html="Dirección del taller">Shop address</span><input id="pAddr" placeholder="Start typing your street address" data-es-ph="Empiece a escribir su dirección"></label>
+    <label class="full"><span data-es="Enlace para reseñas de Google">Google review link</span>
       <input id="pReview" type="url" inputmode="url" placeholder="https://g.page/r/…/review" autocapitalize="none" spellcheck="false">
-      <span class="small muted" style="display:block;margin-top:4px">Customers see a "Leave us a review" button on their card, and you can text review requests. To get the link: open Google Maps, find your shop, tap <b>Reviews</b>, then <b>Share review form</b> (or in your Google Business Profile, <b>Ask for reviews</b>) and copy the link. <a id="findOnMaps" href="#" target="_blank" rel="noopener">Find my shop on Google Maps</a></span></label>
-    <label class="full">Online booking link (optional)
+      <span class="small muted" style="display:block;margin-top:4px" data-es-html="Los clientes ven un botón «Déjenos una reseña» en su tarjeta, y usted puede enviar pedidos de reseña por texto. Para obtener el enlace: abra Google Maps, busque su taller, toque &lt;b&gt;Reseñas&lt;/b&gt; y luego &lt;b&gt;Compartir formulario de reseñas&lt;/b&gt; (o en su Perfil de Negocio de Google, &lt;b&gt;Pedir reseñas&lt;/b&gt;) y copie el enlace. &lt;a id=&quot;findOnMaps&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Buscar mi taller en Google Maps&lt;/a&gt;">Customers see a "Leave us a review" button on their card, and you can text review requests. To get the link: open Google Maps, find your shop, tap <b>Reviews</b>, then <b>Share review form</b> (or in your Google Business Profile, <b>Ask for reviews</b>) and copy the link. <a id="findOnMaps" href="#" target="_blank" rel="noopener">Find my shop on Google Maps</a></span></label>
+    <label class="full"><span data-es="Enlace para reservar en línea (opcional)">Online booking link (optional)</span>
       <input id="pBook" type="url" inputmode="url" placeholder="https://your-booking-page.com" autocapitalize="none" spellcheck="false">
-      <span class="small muted" style="display:block;margin-top:4px">If you take appointments online (your shop software, Calendly, Google, etc.), paste the link. Customers get a "Book online" button on their card and in reminder emails, and it's added to reminder texts.</span></label>
-    <div class="full row"><button class="red" type="submit" id="pBtn">Save program</button></div>
+      <span class="small muted" style="display:block;margin-top:4px" data-es-html="Si recibe citas en línea (el software de su taller, Calendly, Google, etc.), pegue el enlace. Los clientes ven un botón «Reservar en línea» en su tarjeta y en los correos de recordatorio, y se agrega a los textos de recordatorio.">If you take appointments online (your shop software, Calendly, Google, etc.), paste the link. Customers get a "Book online" button on their card and in reminder emails, and it's added to reminder texts.</span></label>
+    <div class="full row"><button class="red" type="submit" id="pBtn"><span data-es-html="Guardar programa">Save program</span></button></div>
   </form>
   <form class="form panel" id="oilForm" style="max-width:760px;margin-top:20px">
-    <h3 class="full">Oil change stamps &amp; service reminders</h3>
-    <label class="check full"><input type="checkbox" id="oStamp"> <span><b>Oil changes earn stamps</b> instead of points (like a punch card). Other services keep earning points.</span></label>
-    <label>Oil changes to earn the reward<input id="oGoal" type="number" min="2" max="20" step="1"></label>
-    <label>Stamp reward<input id="oReward" maxlength="80" placeholder="Free oil change"></label>
-    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span><b>Send reminders automatically</b> (about a week before each due date, at 9 AM) by email, and by phone notification for customers who turned those on in their card. Customers can turn either off anytime.</span></label>
+    <h3 class="full"><span data-es-html="Sellos de cambio de aceite y recordatorios de servicio">Oil change stamps &amp; service reminders</span></h3>
+    <label class="check full"><input type="checkbox" id="oStamp"> <span data-es-html="&lt;b&gt;Los cambios de aceite ganan sellos&lt;/b&gt; en vez de puntos (como una tarjeta perforada). Los demás servicios siguen ganando puntos."><b>Oil changes earn stamps</b> instead of points (like a punch card). Other services keep earning points.</span></label>
+    <label><span data-es-html="Cambios de aceite para ganar la recompensa">Oil changes to earn the reward</span><input id="oGoal" type="number" min="2" max="20" step="1"></label>
+    <label><span data-es-html="Recompensa de sellos">Stamp reward</span><input id="oReward" maxlength="80" placeholder="Free oil change" data-es-ph="Cambio de aceite gratis"></label>
+    <label><span data-es-html="Recompensa de sellos en español (opcional)">Stamp reward in Spanish (optional)</span><input id="oRewardEs" maxlength="80" placeholder="Cambio de aceite gratis"></label>
+    <label class="check full" style="margin-top:8px"><input type="checkbox" id="oRemind"> <span data-es-html="&lt;b&gt;Enviar recordatorios automáticamente&lt;/b&gt; (como una semana antes de cada fecha, a las 9 AM) por correo, y por notificación al teléfono a los clientes que las activaron en su tarjeta. Los clientes pueden desactivar cualquiera en cualquier momento."><b>Send reminders automatically</b> (about a week before each due date, at 9 AM) by email, and by phone notification for customers who turned those on in their card. Customers can turn either off anytime.</span></label>
     <div class="full">
-      <div class="small" style="font-weight:600;margin-bottom:4px">Which services get a reminder</div>
-      <p class="small muted" style="margin:0 0 8px">When staff log one of these services, the customer's next one is scheduled automatically.</p>
+      <div class="small" style="font-weight:600;margin-bottom:4px"><span data-es-html="Qué servicios reciben recordatorio">Which services get a reminder</span></div>
+      <p class="small muted" style="margin:0 0 8px"><span data-es-html="Cuando el personal registra uno de estos servicios, el próximo del cliente se programa solo.">When staff log one of these services, the customer's next one is scheduled automatically.</span></p>
       <div id="rules" class="rules"></div>
     </div>
-    <label class="full">Offer in every reminder (optional)<input id="oOffer" maxlength="120" placeholder="$10 off if you book this week"></label>
-    <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn">Save</button>
-      <select id="oTestSvc" aria-label="Sample for which service" style="width:auto;min-height:44px"></select><button class="alt" type="button" id="oTest">Email me a sample</button><span class="small muted" id="oMsg"></span></div>
+    <label><span data-es-html="Oferta en cada recordatorio (opcional)">Offer in every reminder (optional)</span><input id="oOffer" maxlength="120" placeholder="$10 off if you book this week" data-es-ph="$10 de descuento si reserva esta semana"></label>
+    <label><span data-es-html="Oferta en español (opcional)">Offer in Spanish (optional)</span><input id="oOfferEs" maxlength="120" placeholder="$10 de descuento si reserva esta semana"></label>
+    <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn"><span data-es-html="Guardar">Save</span></button>
+      <select id="oTestSvc" aria-label="Sample for which service" style="width:auto;min-height:44px"></select><button class="alt" type="button" id="oTest"><span data-es-html="Enviarme una muestra">Email me a sample</span></button><span class="small muted" id="oMsg"></span></div>
   </form>
   <div class="panel owner" id="designBox" hidden style="max-width:980px;margin-top:20px">
-    <h3>Card design</h3>
-    <p class="muted small">How your customers' cards, your sign-up page and your counter poster look.</p>
+    <h3><span data-es-html="Diseño de la tarjeta">Card design</span></h3>
+    <p class="muted small"><span data-es-html="Cómo se ven las tarjetas de sus clientes, su página para unirse y su cartel del mostrador.">How your customers' cards, your sign-up page and your counter poster look.</span></p>
     <div class="design-grid" style="margin-top:12px">
       <div>
         <label>Logo</label>
@@ -299,43 +307,44 @@ details.box .form{padding-bottom:16px}
           <div class="logo-box" id="logoBox">No logo</div>
           <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
           <button type="button" class="alt" id="logoPick">Upload logo</button>
-          <button type="button" class="alt" id="logoRemove" hidden>Remove</button>
+          <button type="button" class="alt" id="logoRemove" hidden><span data-es-html="Quitar">Remove</span></button>
         </div>
-        <p class="small muted">A PNG with a see-through background looks best. Square or wide logos both work.</p>
-        <label style="margin-top:16px">Card style</label>
+        <p class="small muted"><span data-es-html="Un PNG con fondo transparente se ve mejor. Sirven logos cuadrados o anchos.">A PNG with a see-through background looks best. Square or wide logos both work.</span></p>
+        <label style="margin-top:16px"><span data-es-html="Estilo de tarjeta">Card style</span></label>
         <div class="themes" id="themes" role="radiogroup" aria-label="Card style" style="margin-top:6px"></div>
-        <label style="margin-top:16px">Brand color</label>
+        <label style="margin-top:16px"><span data-es-html="Color de la marca">Brand color</span></label>
         <div class="swatches" id="swatches" style="margin-top:6px"></div>
-        <div class="row" style="margin-top:18px;align-items:center"><button type="button" class="red" id="designSave">Save design</button><span class="small muted" id="designMsg"></span></div>
+        <div class="row" style="margin-top:18px;align-items:center"><button type="button" class="red" id="designSave"><span data-es-html="Guardar diseño">Save design</span></button><span class="small muted" id="designMsg"></span></div>
       </div>
       <div>
-        <div class="small muted" style="margin-bottom:8px">Preview</div>
+        <div class="small muted" style="margin-bottom:8px"><span data-es-html="Vista previa">Preview</span></div>
         <div id="designPreview"></div>
       </div>
     </div>
   </div>
   <div class="panel" style="max-width:760px;margin-top:20px">
-    <h3>Get customers signed up</h3>
-    <p class="muted small">Customers join from this link. Put it on the counter poster, your receipts, your website and your Google profile.</p>
+    <h3><span data-es-html="Consiga que los clientes se unan">Get customers signed up</span></h3>
+    <p class="muted small"><span data-es-html="Los clientes se unen con este enlace. Póngalo en el cartel del mostrador, sus recibos, su sitio web y su perfil de Google.">Customers join from this link. Put it on the counter poster, your receipts, your website and your Google profile.</span></p>
     <div class="row" style="align-items:center;margin-top:10px">
       <code id="joinLink" style="flex:1 1 260px;padding:10px 12px"></code>
-      <button class="alt" type="button" id="copyJoin">Copy link</button>
-      <a class="btn red" id="posterLink" href="poster.html" target="_blank" rel="noopener" onclick="try{localStorage.setItem('bbPoster:'+(window.__bbShop||''),'1')}catch(_){}">Print counter poster</a>
+      <button class="alt" type="button" id="copyJoin"><span data-es-html="Copiar enlace">Copy link</span></button>
+      <a class="btn red" id="posterLink" href="poster.html" target="_blank" rel="noopener" onclick="try{localStorage.setItem('bbPoster:'+(window.__bbShop||''),'1')}catch(_){}"><span data-es-html="Imprimir cartel">Print counter poster</span></a>
+      <a class="btn alt" id="posterEs" href="poster.html" target="_blank" rel="noopener"><span data-es-html="Cartel en español">Spanish poster</span></a>
     </div>
   </div>
   <div class="panel" style="max-width:760px;margin-top:20px">
-    <h3>Questions or ideas?</h3>
-    <p class="muted small">BayBack is brand new and your feedback shapes what we build next.</p>
-    <a class="btn alt" id="feedbackLink" href="#">Send feedback</a> <span class="small muted" id="feedbackEmail"></span>
+    <h3><span data-es-html="¿Preguntas o ideas?">Questions or ideas?</span></h3>
+    <p class="muted small"><span data-es-html="BayBack es nuevo y sus comentarios deciden lo que construimos después.">BayBack is brand new and your feedback shapes what we build next.</span></p>
+    <a class="btn alt" id="feedbackLink" href="#"><span data-es-html="Enviar comentarios">Send feedback</span></a> <span class="small muted" id="feedbackEmail"></span>
   </div>
   <div class="panel owner" style="max-width:760px;margin-top:20px" hidden id="teamBox">
-    <h3>Team</h3>
-    <p class="muted small">Ask your employee to create a BayBack account at this same page (“Start your free trial”, then stop at “Set up your shop”). Then enter their email here.</p>
+    <h3><span data-es-html="Equipo">Team</span></h3>
+    <p class="muted small"><span data-es-html="Pídale a su empleado que cree una cuenta de BayBack en esta misma página («Empiece su prueba gratis» y que se detenga en «Configure su taller»). Luego escriba su correo aquí.">Ask your employee to create a BayBack account at this same page (“Start your free trial”, then stop at “Set up your shop”). Then enter their email here.</span></p>
     <ul class="hist team" id="team"></ul>
     <form class="row" id="teamForm" style="margin-top:12px">
-      <label>Email<input id="tEmail" type="email" required></label>
-      <label>Name<input id="tName"></label>
-      <button type="submit">Add to team</button>
+      <label><span data-es-html="Correo electrónico">Email</span><input id="tEmail" type="email" required></label>
+      <label><span data-es-html="Nombre">Name</span><input id="tName"></label>
+      <button type="submit"><span data-es-html="Agregar al equipo">Add to team</span></button>
     </form>
   </div>
 </section>
@@ -344,17 +353,17 @@ details.box .form{padding-bottom:16px}
 <div id="scanner" role="dialog" aria-modal="true" aria-label="Scan a card">
   <div class="box">
     <video id="video" playsinline muted></video>
-    <div id="scanMsg">Point the camera at the QR code on the customer's card.</div>
-    <button class="alt" type="button" id="scanClose" style="color:#fff;border-color:#fff">Cancel</button>
+    <div id="scanMsg"><span data-es-html="Apunte la cámara al código QR de la tarjeta del cliente.">Point the camera at the QR code on the customer's card.</span></div>
+    <button class="alt" type="button" id="scanClose" style="color:#fff;border-color:#fff"><span data-es-html="Cancelar">Cancel</span></button>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798471556"></script>
-<script src="lib.js?v=1798471556"></script>
-<script src="extras.js?v=1798471556"></script>
-<script src="app.js?v=1798471556"></script>
+<script src="config.js?v=1798473645"></script>
+<script src="lib.js?v=1798473645"></script>
+<script src="extras.js?v=1798473645"></script>
+<script src="app.js?v=1798473645"></script>
 </body>
 </html>

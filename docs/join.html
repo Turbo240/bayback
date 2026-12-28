@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798471556">
+<link rel="stylesheet" href="app.css?v=1798473645">
 <style>
 .hero{padding:34px 0 26px}
 .hero p{font-size:18px;opacity:.95;margin-top:10px}
@@ -55,9 +55,9 @@
   <p class="muted small" style="text-align:center;margin-top:28px" data-es="Recompensas por BayBack">Rewards by BayBack</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798471556"></script>
-<script src="lib.js?v=1798471556"></script>
-<script src="extras.js?v=1798471556"></script>
+<script src="config.js?v=1798473645"></script>
+<script src="lib.js?v=1798473645"></script>
+<script src="extras.js?v=1798473645"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, tr } = Shop;
@@ -68,7 +68,7 @@ try { if (localStorage.getItem('cardToken')) $('already').hidden = false; } catc
 function gone(msg) { $('body').innerHTML = `<div class="panel" style="margin-top:20px"><h2>${Shop.esc(msg)}</h2><p class="muted">${tr('Ask the shop for their rewards link or scan the poster at the counter.', 'Pida al taller su enlace de recompensas o escanee el cartel en el mostrador.')}</p></div>`; }
 let SHOP = null;
 function paint() {
-  const data = SHOP; if (!data) return;
+  if (!SHOP) return; const data = Shop.locShop(SHOP);
   document.title = tr('Join ' + data.name + ' rewards', 'Únase a las recompensas de ' + data.name);
   $('shop').dataset.en = data.name + ' Rewards'; $('shop').dataset.es = 'Recompensas ' + data.name; $('shop').textContent = tr($('shop').dataset.en, $('shop').dataset.es);
   document.querySelectorAll('.shopIn').forEach(e => e.textContent = data.name);
