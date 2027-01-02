@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798479618">
+<link rel="stylesheet" href="app.css?v=1798910418">
 <style>
 header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;padding-bottom:8px}
 header h1{font-size:clamp(28px,5vw,40px)!important}
@@ -292,6 +292,14 @@ details.box .form{padding-bottom:16px}
       <p class="small muted" style="margin:0 0 8px"><span data-es-html="Cuando el personal registra uno de estos servicios, el próximo del cliente se programa solo.">When staff log one of these services, the customer's next one is scheduled automatically.</span></p>
       <div id="rules" class="rules"></div>
     </div>
+    <div class="full again">
+      <div class="small" style="font-weight:600;margin-bottom:4px"><span data-es-html="Si no han venido, recordar otra vez">If they haven't come in, remind them again</span></div>
+      <p class="small muted" style="margin:0 0 8px"><span data-es-html="Por correo y notificación, días después de la fecha. Ponga 0 para no enviar. Una visita lo detiene.">By email and phone notification, this many days after the due date. Put 0 to skip. A visit stops it.</span></p>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <label style="max-width:170px"><span data-es-html="2.º recordatorio (días)">2nd reminder (days)</span><input id="oAgain1" type="number" min="0" max="180" step="1"></label>
+        <label style="max-width:170px"><span data-es-html="3.º recordatorio (días)">3rd reminder (days)</span><input id="oAgain2" type="number" min="0" max="180" step="1"></label>
+      </div>
+    </div>
     <label><span data-es-html="Oferta en cada recordatorio (opcional)">Offer in every reminder (optional)</span><input id="oOffer" maxlength="120" placeholder="$10 off if you book this week" data-es-ph="$10 de descuento si reserva esta semana"></label>
     <label><span data-es-html="Oferta en español (opcional)">Offer in Spanish (optional)</span><input id="oOfferEs" maxlength="120" placeholder="$10 de descuento si reserva esta semana"></label>
     <div class="full row" style="align-items:center"><button class="red" type="submit" id="oBtn"><span data-es-html="Guardar">Save</span></button>
@@ -361,9 +369,9 @@ details.box .form{padding-bottom:16px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798479618"></script>
-<script src="lib.js?v=1798479618"></script>
-<script src="extras.js?v=1798479618"></script>
-<script src="app.js?v=1798479618"></script>
+<script src="config.js?v=1798910418"></script>
+<script src="lib.js?v=1798910418"></script>
+<script src="extras.js?v=1798910418"></script>
+<script src="app.js?v=1798910418"></script>
 </body>
 </html>

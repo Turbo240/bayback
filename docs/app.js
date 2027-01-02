@@ -31,7 +31,7 @@ const SERVICES = ['Oil change','Brakes','Tires','Inspection','Alignment','Batter
 const stampOn = () => !!(S && S.stamp_on);
 const isOilStamp = () => stampOn() && svcPicked() === 'Oil change';
 const svcPicked = () => (document.querySelector('#svcChips input:checked') || {}).value || '';
-let RULES = [], TIERS = [];
+let RULES = [], TIERS = [], DUE = new Map();   // DUE: customer id -> soonest due row (what was sent and when)
 const tiersList = () => (TIERS.length ? TIERS : (S ? [{ id: 0, points: S.reward_goal, title: S.reward_text }] : [])).slice().sort((a, b) => a.points - b.points);
 const ruleFor = svc => RULES.find(r => r.service === svc);
 const addMonths = (n) => { const d = new Date(); d.setMonth(d.getMonth() + Number(n || 3)); return d; };
@@ -172,19 +172,39 @@ $('signOut').addEventListener('click', async () => { C.clear(); sel = null; loca
 /* ---------- data ---------- */
 async function loadAll() {
   const since = new Date(Date.now() - 30 * DAY).toISOString();
-  const [cs, st, ac, rl, tt] = await Promise.all([
+  const [cs, st, ac, rl, tt, du] = await Promise.all([
     sb.from('customers').select('*').eq('shop_id', shop.id).order('last_visit_at', { ascending: false }).limit(5000),
     sb.from('shops').select('*').eq('id', shop.id).single(),
     sb.from('activity').select('customer_id,kind,points,amount,created_at').eq('shop_id', shop.id).gte('created_at', since).limit(5000),
     sb.from('service_rules').select('*').eq('shop_id', shop.id),
-    sb.from('reward_tiers').select('*').eq('shop_id', shop.id).order('points', { ascending: true })
+    sb.from('reward_tiers').select('*').eq('shop_id', shop.id).order('points', { ascending: true }),
+    sb.from('customer_due').select('*').eq('shop_id', shop.id).order('due_date', { ascending: true }).limit(5000)
   ]);
   if (cs.error) toast(friendly(cs.error));
   C.clear(); (cs.data || []).forEach(c => C.set(c.id, c));
   S = st.data || S; recent = ac.data || []; RULES = (rl && rl.data) || []; TIERS = (tt && tt.data) || [];
+  DUE.clear(); ((du && du.data) || []).forEach(d => { if (!DUE.has(d.customer_id)) DUE.set(d.customer_id, d); });
   histCache.clear();
   applySettings(); loadDesign(); renderList(); renderDetail(); renderGetStarted(); if (location.hash === '#dashboard') renderDash();
   if (isOwner) loadTeam();
+}
+async function refreshDue() {
+  const { data } = await sb.from('customer_due').select('*').eq('shop_id', shop.id).order('due_date', { ascending: true }).limit(5000);
+  DUE.clear(); (data || []).forEach(d => { if (!DUE.has(d.customer_id)) DUE.set(d.customer_id, d); });
+  if (location.hash === '#dashboard') renderDash();
+}
+// What has gone out for this due date, in words.
+function dueStatus(c, d) {
+  const r = DUE.get(c.id); if (!r) return '';
+  const bits = [];
+  if (r.emailed_at) bits.push(tr('emailed ', 'correo ') + fmtD(r.emailed_at));
+  if (r.pushed_at) bits.push(tr('notified ', 'notificación ') + fmtD(r.pushed_at));
+  if (r.nudged_at && r.nudged_at !== r.emailed_at) bits.push(tr('reminded again ', 'recordado otra vez ') + fmtD(r.nudged_at));
+  if (!bits.length) {
+    if (!S.reminders_on) return tr('Automatic reminders are off', 'Recordatorios automáticos desactivados');
+    return d <= 7 ? tr('Reminder goes out tomorrow morning', 'El recordatorio sale mañana temprano') : tr('Reminder goes out a week before', 'El recordatorio sale una semana antes');
+  }
+  return bits.join(' · ');
 }
 function upsert(c) { C.set(c.id, c); histCache.delete(c.id); renderList(); renderDetail(); renderGetStarted(); }
 async function rpc(name, args, btn) {
@@ -300,10 +320,10 @@ $('svcForm').addEventListener('click', e => {
 $('svcForm').addEventListener('submit', async e => {
   e.preventDefault(); const c = C.get(sel); if (!c) return;
   const btn = e.submitter; busy(btn, true);
-  const { data, error } = await sb.from('customers').update({ next_service_date: $('sDate').value || null, next_service_note: $('sNote').value.trim() }).eq('id', c.id).select().single();
+  const { data, error } = await sb.rpc('set_next_service', { p_customer: c.id, p_date: $('sDate').value || null, p_note: $('sNote').value.trim() });
   busy(btn, false);
   if (error) return toast(friendly(error));
-  upsert(data); toast(tr('Next service saved', 'Próximo servicio guardado'));
+  upsert(data); refreshDue(); toast(S.reminders_on ? tr('Next service saved. We’ll send the reminder automatically.', 'Próximo servicio guardado. Enviaremos el recordatorio automáticamente.') : tr('Next service saved', 'Próximo servicio guardado'));
 });
 $('tierBtns').addEventListener('click', async e => {
   const b = e.target.closest('button[data-tier]'); const c = C.get(sel); if (!b || !c) return;
@@ -389,7 +409,8 @@ function renderDash() {
   const risk = all.filter(c => segOf(c) >= 2).sort((a, b) => b.spent - a.spent).slice(0, 8);
   const li = (c, sub, btns) => `<li><span><b>${esc(c.name)}</b><br><span class="muted small">${sub}</span></span><span class="btns">${btns}<button class="alt" data-open="${esc(c.id)}">${tr('Open', 'Abrir')}</button></span></li>`;
   $('risk').innerHTML = risk.map(c => li(c, tr(`${daysSince(c)} days away · ${money(c.spent)} lifetime`, `${daysSince(c)} días sin venir · ${money(c.spent)} en total`), smsBtn(c, textBack(c)))).join('') || `<li class="muted">${tr('Nobody at risk right now.', 'Nadie en riesgo por ahora.')}</li>`;
-  $('due').innerHTML = due.map(({ c, d }) => li(c, `<span class="chip"${d < 0 ? ' style="background:var(--red);color:#fff"' : ''}>${d < 0 ? tr(-d + ' days overdue', 'vencido hace ' + -d + ' días') : d === 0 ? tr('today', 'hoy') : tr('in ' + d + ' days', 'en ' + d + ' días')}</span> ${esc(c.next_service_note || tr('Service', 'Servicio'))}`, smsBtn(c, textDue(c)))).join('') || `<li class="muted">${tr('No services due in the next 30 days.', 'No hay servicios por vencer en los próximos 30 días.')}</li>`;
+  $('due').innerHTML = due.map(({ c, d }) => li(c, `<span class="chip"${d < 0 ? ' style="background:var(--red);color:#fff"' : ''}>${d < 0 ? tr(-d + ' days overdue', 'vencido hace ' + -d + ' días') : d === 0 ? tr('today', 'hoy') : tr('in ' + d + ' days', 'en ' + d + ' días')}</span> ${esc(c.next_service_note || tr('Service', 'Servicio'))}<br>${esc(dueStatus(c, d))}`,
+    (DUE.has(c.id) ? `<button class="alt" data-remind="${esc(c.id)}" title="${tr('Send the reminder again now by email and phone notification', 'Enviar el recordatorio otra vez ahora por correo y notificación')}">${tr('Remind', 'Recordar')}</button>` : '') + smsBtn(c, textDue(c)))).join('') || `<li class="muted">${tr('No services due in the next 30 days.', 'No hay servicios por vencer en los próximos 30 días.')}</li>`;
   const readyPts = all.filter(c => c.points >= S.reward_goal).map(c => li(c, `${c.points} ${tr('points', 'puntos')}`, smsBtn(c, textReward(c))));
   const readySt = stampOn() ? all.filter(c => (c.stamps || 0) >= S.stamp_goal).map(c => li(c, `${esc(S.stamp_reward)} ${tr('ready', 'lista')}`, smsBtn(c, L(c, `Hi ${first(c)}, good news from ${S.name}: your next oil change is on us (${S.stamp_reward})! Your card: ${cardUrl(c)}`,
     `Hola ${first(c)}, buenas noticias de ${S.name}: ¡su próximo cambio de aceite va por nuestra cuenta (${P(c, S.stamp_reward, S.stamp_reward_es)})! Su tarjeta: ${cardUrl(c)}`)))) : [];
@@ -404,6 +425,17 @@ function renderDash() {
     .map(c => li(c, fmtD(c.birthday).replace(/,? \d{4}$/, ''), smsBtn(c, textBday(c)))).join('') || `<li class="muted">${tr('No birthdays on file this month.', 'No hay cumpleaños registrados este mes.')}</li>`;
 }
 $('v-dashboard').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { location.hash = 'desk'; select(b.dataset.open); } });
+$('v-dashboard').addEventListener('click', async e => {
+  const b = e.target.closest('[data-remind]'); if (!b) return;
+  const c = C.get(b.dataset.remind);
+  const { data, error } = await (busy(b, true, tr('Sending…', 'Enviando…')), sb.rpc('remind_now', { p_customer: b.dataset.remind }));
+  busy(b, false);
+  if (error) return toast(friendly(error));
+  const how = [data.emailed && tr('email', 'correo'), data.pushed && tr('phone notification', 'notificación')].filter(Boolean).join(tr(' and ', ' y '));
+  toast(how ? tr(`Reminder sent to ${first(c)} by ${how}`, `Recordatorio enviado a ${first(c)} por ${how}`)
+    : tr(`${first(c)} has no email or notifications on. Use Text instead.`, `${first(c)} no tiene correo ni notificaciones. Use Texto.`));
+  refreshDue();
+});
 
 /* ---------- program & team ---------- */
 function applySettings() {
@@ -424,6 +456,7 @@ function applySettings() {
   if (document.activeElement?.closest?.('#oilForm') == null) {
     $('oStamp').checked = !!S.stamp_on; $('oGoal').value = S.stamp_goal ?? 5; $('oReward').value = S.stamp_reward || 'Free oil change';
     $('oRemind').checked = !!S.reminders_on; $('oOffer').value = S.reminder_offer || '';
+    $('oAgain1').value = S.remind_again1 ?? 7; $('oAgain2').value = S.remind_again2 ?? 30;
     $('oRewardEs').value = S.stamp_reward_es || ''; $('oOfferEs').value = S.reminder_offer_es || '';
     renderRules();
     if (!document.activeElement?.closest?.('#tiers')) renderTiers();
@@ -514,6 +547,7 @@ $('oilForm').addEventListener('submit', async e => {
   const { data, error } = await sb.from('shops').update({
     stamp_on: $('oStamp').checked, stamp_goal: Math.round(Number($('oGoal').value) || 5), stamp_reward: $('oReward').value.trim() || 'Free oil change',
     reminders_on: $('oRemind').checked, reminder_offer: $('oOffer').value.trim(),
+    remind_again1: Math.max(0, Math.min(180, Math.round(Number($('oAgain1').value) || 0))), remind_again2: Math.max(0, Math.min(180, Math.round(Number($('oAgain2').value) || 0))),
     stamp_reward_es: $('oRewardEs').value.trim(), reminder_offer_es: $('oOfferEs').value.trim()
   }).eq('id', shop.id).select().single();
   if (error) { busy(btn, false); return toast(friendly(error)); }
