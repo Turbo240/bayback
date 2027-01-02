@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1798910418">
+<link rel="stylesheet" href="app.css?v=1798913985">
 <style>
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -21,7 +21,7 @@ td button{min-height:38px;padding:0 12px;font-size:14px}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap" style="padding-top:18px;padding-bottom:14px"><h1 style="font-size:36px">BayBack admin</h1><p style="margin:4px 0 0;opacity:.9">Every shop, its plan and how much it's used.</p></div><div class="stripe"></div></header>
+<header class="band"><div class="wrap" style="padding-top:18px;padding-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="font-size:36px">BayBack admin</h1><span><span id="aWho" style="opacity:.9;margin-right:10px"></span><button type="button" id="aOut" class="alt" style="min-height:38px">Sign out</button></span></div><p style="margin:4px 0 0;opacity:.9">Every shop, its plan and how much it's used.</p></div><div class="stripe"></div></header>
 <main class="wrap" style="padding-top:24px;padding-bottom:60px">
   <div id="setup"></div>
   <div id="msg" class="muted">Loading… (sign in at <a href="app.html">app.html</a> first)</div>
@@ -31,8 +31,8 @@ td button{min-height:38px;padding:0 12px;font-size:14px}
   <ul id="wl" class="small" style="padding-left:18px"></ul>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=1798910418"></script>
-<script src="lib.js?v=1798910418"></script>
+<script src="config.js?v=1798913985"></script>
+<script src="lib.js?v=1798913985"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { sb, esc, fmtD } = Shop;
@@ -66,7 +66,8 @@ $('rows').addEventListener('click', async e => {
   const { error } = await sb.rpc('admin_set_plan', { p_shop: id, p_plan: plan, p_status: status, p_trial_days: b.dataset.x === 'extend' ? 14 : null });
   if (error) Shop.toast(Shop.friendly(error)); else { Shop.toast('Saved'); load(); }
 });
-if (sb) sb.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION') { if (!s) $('msg').innerHTML = 'Sign in at <a href="app.html">app.html</a> first, then come back here.'; else load(); } });
+$('aOut').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); location.href = 'app.html'; });
+if (sb) sb.auth.onAuthStateChange((ev, s) => { if (ev === 'INITIAL_SESSION') { $('aWho').textContent = s ? s.user.email : ''; if (!s) $('msg').innerHTML = 'Sign in at <a href="app.html">app.html</a> first, then come back here.'; else load(); } });
 else load();
 }
 </script>

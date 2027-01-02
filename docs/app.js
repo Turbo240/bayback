@@ -12,6 +12,7 @@ const noteTr = n => !n || Shop.lang !== 'es' ? n : n === 'Welcome bonus' ? 'Bono
 const DAY = 86400000;
 const SEGS = [['Active', '#1c9c4a'], ['Cooling', '#e0a100'], ['At risk', '#e0661b'], ['Lost', '#8a93a2']];
 
+let isAdmin = null;
 let me = null, isOwner = false, S = null, sel = null, shops = [], shop = null;
 const C = new Map();
 let recent = [];            // activity from the last 30 days, for the dashboard
@@ -106,6 +107,9 @@ async function loadShops(pick) {
   shop = shops.find(x => x.id === want) || shops[0] || null;
   $('shopPick').hidden = shops.length < 2;
   $('shopPick').innerHTML = shops.map(x => `<option value="${esc(x.id)}"${shop && x.id === shop.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  if (isAdmin === null) { const r = await sb.rpc('is_platform_admin'); isAdmin = !r.error && r.data === true; $('adminLink').hidden = !isAdmin; }
+  // The BayBack admin login has no shop of its own: send it straight to the admin page.
+  if (!shop && isAdmin) { location.href = 'admin.html'; return; }
   if (!shop) { $('trial').hidden = true; route(); return; }
   try { localStorage.setItem('bbShop', shop.id); } catch (_) {}
   isOwner = shop.role === 'owner';
@@ -167,7 +171,7 @@ $('shopForm').addEventListener('submit', async e => {
   toast(tr('Your shop is ready. Set your rewards, then print your poster.', 'Su taller está listo. Fije sus recompensas y luego imprima su cartel.'));
 });
 $('shopForm').addEventListener('click', e => { if (e.target.id === 'recheck') { e.preventDefault(); loadShops(); } });
-$('signOut').addEventListener('click', async () => { C.clear(); sel = null; location.hash = ''; await sb.auth.signOut(); });
+$('signOut').addEventListener('click', async () => { C.clear(); sel = null; isAdmin = null; $('adminLink').hidden = true; location.hash = ''; await sb.auth.signOut(); });
 
 /* ---------- data ---------- */
 async function loadAll() {
